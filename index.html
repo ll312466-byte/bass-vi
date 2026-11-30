@@ -292,13 +292,68 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
   .nav .prog .bar { display: none; }
 }
 
+/* ---------- 指板延伸到 21 品、唱名、單弦 ---------- */
+.board.wide { grid-template-columns: 28px 40px repeat(21, minmax(30px, 1fr)); min-width: 698px; }
+.board.wide .dot { width: 26px; height: 26px; font-size: 11px; }
+.dot.sm { font-size: 9.5px; letter-spacing: -0.03em; }
+.cell.off .dot:not(.miss) { visibility: hidden; }
+.cell.ask::after { display: block; border-color: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.cell.next::after { display: block; border: 2px dashed var(--string); }
+
+/* ---------- 空弦是幾級／單弦音序 ---------- */
+.answers { display: flex; flex-wrap: wrap; gap: 6px; }
+.answers button { min-width: 64px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-family: var(--f-mono); font-size: 15px; font-weight: 700; line-height: 1.2; }
+.answers button small { display: block; font-family: var(--f-body); font-size: 12px; font-weight: 500; color: var(--muted); }
+.answers button.right { background: var(--good); border-color: var(--good); color: var(--dot-ink); }
+.answers button.right small { color: inherit; }
+.answers button.wrong { border-color: var(--bad); color: var(--bad); }
+.answers button:disabled { cursor: default; }
+.qchips span.sing { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.verdict b { font-family: var(--f-mono); }
+
+/* ---------- 五度圈附加練習 ---------- */
+.cof-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cof-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.open-table, .e-table { display: grid; gap: 4px; font-family: var(--f-mono); font-size: 14px; }
+.open-table { grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; }
+.open-table span { padding: 6px 2px; border-radius: 6px; background: var(--bg); display: grid; gap: 2px; }
+.open-table small { font-size: 11px; color: var(--muted); }
+.open-table b { font-family: var(--f-body); font-size: 15px; }
+.e-table { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.e-table span { padding: 6px 4px; border-radius: 6px; text-align: center; background: var(--accent-soft); display: grid; gap: 1px; }
+.e-table span small { font-size: 11px; color: var(--muted); }
+.e-table span.out { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+.cof-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.cof-steps div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 14px; color: var(--muted); }
+.cof-steps b { color: var(--accent); font-size: 16px; }
+.cof-plan { display: grid; gap: 6px; margin-top: 14px; font-size: 15px; }
+.cof-plan div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; }
+.cof-plan .lab { font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.cof-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+@media (max-width: 760px) {
+  .cof-grid { grid-template-columns: minmax(0, 1fr); }
+  .cof-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .e-table { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .open-table { gap: 3px; }
+}
+
+/* ---------- 回到最上面 ---------- */
+.to-top { position: fixed; z-index: 8; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  right: max(16px, calc(env(safe-area-inset-right, 0px) + 8px)); bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); transition: opacity .2s, transform .2s; }
+.to-top.hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
+@media (hover: hover) { .to-top:hover { filter: brightness(1.1); } }
+
 /* ---------- iPhone／iPad：直式與橫式 ---------- */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* iPhone 橫拿時不要自動放大字 */
 button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 /* 手機直拿：指板改成直的（品由上往下、弦由左到右，低音 E 在左），不用左右滑 */
 @media (max-width: 600px) and (orientation: portrait) {
-  .board { grid-template-columns: 26px repeat(6, minmax(0, 1fr)); grid-auto-rows: 40px; min-width: 0; padding: 0 6px 6px 0; }
+  .board, .board.wide { grid-template-columns: 26px repeat(6, minmax(0, 1fr)); grid-auto-rows: 40px; min-width: 0; padding: 0 6px 6px 0; }
+  .board.wide .dot { width: 30px; height: 30px; font-size: 12px; }
   .board .sname, .board .cell, .fretnums span { grid-row: var(--vr); grid-column: var(--vc); }
   .board .sname { height: 30px; align-self: end; }
   .cell { height: 40px; border-right: 0; border-bottom: 2px solid var(--board-line); }
@@ -361,6 +416,7 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
     <a href="#fretboard">指板</a>
     <a href="#flow">學習流程</a>
     <a href="#daily">每日 45 分</a>
+    <a href="#cof">五度圈</a>
     <a href="#m1">M1 指板</a>
     <a href="#m2">M2 Triad</a>
     <a href="#m3">M3 Pentatonic</a>
@@ -381,6 +437,9 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
   <div class="tool">
     <div class="controls">
       <div class="ctrl"><span class="lab">Root</span><div class="seg" id="rootSeg"></div></div>
+      <div class="ctrl"><span class="lab">五度圈換調</span>
+        <div class="seg" id="cofSeg"><button data-d="ccw" title="逆時針：往下一個 4 度，例如 C → F">↺ 往 F</button><button data-d="cw" title="順時針：往上一個 5 度，例如 C → G">往 G ↻</button></div>
+      </div>
     </div>
     <div class="controls">
       <div class="ctrl"><label for="setSel">內容</label>
@@ -389,11 +448,16 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
       <div class="ctrl"><label for="rangeSel">範圍</label>
         <select id="rangeSel"></select>
       </div>
-      <div class="ctrl"><span class="lab">標示</span>
-        <div class="seg" id="labelSeg"><button data-v="interval">Interval</button><button data-v="note">音名</button></div>
+      <div class="ctrl"><label for="strSel">弦</label>
+        <select id="strSel"></select>
       </div>
+      <div class="ctrl"><span class="lab">標示</span>
+        <div class="seg" id="labelSeg"><button data-v="interval">Interval</button><button data-v="note">音名</button><button data-v="solf">唱名</button></div>
+      </div>
+    </div>
+    <div class="controls">
       <div class="ctrl"><span class="lab">模式</span>
-        <div class="seg" id="modeSeg"><button data-v="view">看</button><button data-v="quiz">找音測驗</button></div>
+        <div class="seg" id="modeSeg"><button data-v="view">看</button><button data-v="quiz">找音測驗</button><button data-v="open">空弦是幾級</button><button data-v="seq">單弦音序</button></div>
       </div>
     </div>
     <div class="readout" id="readout"></div>
@@ -405,7 +469,9 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
         <div class="ctrl" id="orderCtrl"><span class="lab">順序</span>
           <div class="seg" id="orderSeg"><button data-v="any">任意</button><button data-v="asc">依級數</button></div>
         </div>
-        <label class="check"><input type="checkbox" id="randRoot" checked>隨機 Root</label>
+        <div class="ctrl"><span class="lab">下一題的 Root</span>
+          <div class="seg" id="rootModeSeg"><button data-v="fixed">固定</button><button data-v="rand">隨機</button><button data-v="cof">五度圈 ↻</button></div>
+        </div>
         <button class="btn" id="qNext">下一題</button>
       </div>
       <div class="quiz-main">
@@ -415,6 +481,40 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
         <span class="stat" id="qTime"></span>
       </div>
       <p class="hint" id="qHint"></p>
+    </div>
+    <div class="quizbar" id="openbar" hidden>
+      <div class="quiz-opts">
+        <div class="ctrl"><span class="lab">問哪條弦</span>
+          <div class="seg" id="openStrSeg"><button data-v="one">只問第 1 弦 E</button><button data-v="all">6 條空弦隨機</button></div>
+        </div>
+        <div class="ctrl"><span class="lab">下一個調</span>
+          <div class="seg cofdir"><button data-v="cw">五度圈 ↻</button><button data-v="ccw">↺ 四度</button><button data-v="rand">隨機</button></div>
+        </div>
+        <button class="btn" id="oNext">下一題</button>
+      </div>
+      <div class="quiz-main"><span class="target" id="oQ"></span></div>
+      <div class="answers" id="oAns"></div>
+      <div class="verdict" id="oVerdict"></div>
+      <div class="quiz-main"><span class="stat" id="oStat"></span></div>
+    </div>
+    <div class="quizbar" id="seqbar" hidden>
+      <div class="quiz-opts">
+        <div class="ctrl"><span class="lab">方向</span>
+          <div class="seg" id="seqDirSeg"><button data-v="up">上行</button><button data-v="updown">上行再下行</button></div>
+        </div>
+        <div class="ctrl"><span class="lab">下一個調</span>
+          <div class="seg cofdir"><button data-v="cw">五度圈 ↻</button><button data-v="ccw">↺ 四度</button><button data-v="rand">隨機</button></div>
+        </div>
+        <label class="check"><input type="checkbox" id="seqSing">每個音彈完再唱一次</label>
+        <button class="btn" id="sNext">下一個調</button>
+      </div>
+      <div class="quiz-main">
+        <span class="target" id="sTarget"></span>
+        <div class="qchips" id="sChips"></div>
+        <span class="stat" id="sTime"></span>
+      </div>
+      <div class="verdict" id="sVerdict"></div>
+      <p class="hint" id="sHint"></p>
     </div>
     <div class="audio" id="audio">
       <div class="audio-head">
@@ -443,7 +543,7 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
       <div class="verdict" id="aVerdict" hidden></div>
       <p class="audio-err" id="aErr" hidden></p>
     </div>
-    <div class="board-scroll"><div class="board" id="board" role="grid" aria-label="Bass VI 指板，0 到 15 品"></div></div>
+    <div class="board-scroll"><div class="board" id="board" role="grid" aria-label="Bass VI 指板"></div></div>
     <div class="legend">
       <span><i style="background:var(--accent)"></i>Root</span>
       <span><i style="background:var(--teal)"></i>3rd / ♭3</span>
@@ -510,6 +610,43 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
   </div>
 </section>
 
+<section id="cof">
+  <div class="section-head">
+    <div class="eyebrow">附加練習 · 可以穿插在任何一週</div>
+    <h2>五度圈 × 單弦 × 唱名</h2>
+    <p class="lede">用首調唱名（每個調的主音都叫 Do）。固定從空弦出發，沿著五度圈換調，每換一個調就問自己：「這條空弦在這個調裡是第幾級？」同一個 E，在不同調裡扮演不同角色。這就是「樂理 → 指板 → 演奏」的轉換。</p>
+  </div>
+  <div class="cof-grid">
+    <article class="cof-card">
+      <h3>起點：C 大調的空弦唱名</h3>
+      <p class="hint">C = Do。Bass VI 和吉他的空弦音名一樣，只是低一個八度。</p>
+      <div class="open-table" id="openTable"></div>
+      <button class="show" data-go="viewC">在指板上看 C 大調的唱名 →</button>
+    </article>
+    <article class="cof-card">
+      <h3>第 1 弦空弦 E，在 12 個調裡是第幾級</h3>
+      <p class="hint">依五度圈順時針排列。前 7 個調裡 E 剛好把 1 到 7 級各當一次；後 5 個調根本沒有 E 這個音，E 變成調外音。</p>
+      <div class="e-table" id="eTable"></div>
+    </article>
+  </div>
+  <div class="cof-steps">
+    <div><b>1 看</b><span>標示選「唱名」、弦選「第 1 弦」，用「五度圈換調」一個一個調看 Do 在哪裡。</span></div>
+    <div><b>2 答</b><span>模式選「空弦是幾級」：看到調名，馬上答出空弦是第幾級，或是調外音。</span></div>
+    <div><b>3 彈＋唱</b><span>模式選「單弦音序」：從空弦沿著這個調的音一路彈到 12 品，可以打開「彈完再唱」。</span></div>
+    <div><b>4 用</b><span>每個調只准用 1、3、5、7 四個音即興，換調時想的是級數，不是格子。</span></div>
+  </div>
+  <div class="cof-plan">
+    <div><span class="lab">第 1 週</span>C → G → D → A</div>
+    <div><span class="lab">第 2 週</span>加上 E → B，以及逆時針的 F</div>
+    <div><span class="lab">第 3 週</span>F♯ → D♭ → A♭ → E♭ → B♭（空弦 E 是調外音的調）</div>
+    <div><span class="lab">第 4 週</span>完整 12 個調，再改成「6 條空弦隨機」</div>
+  </div>
+  <div class="cof-go">
+    <button class="btn" data-go="open">開始：空弦是幾級 →</button>
+    <button class="btn" data-go="seq">開始：單弦音序 →</button>
+  </div>
+</section>
+
 <div id="months" style="display:grid;gap:72px"></div>
 
 <section id="grad">
@@ -535,6 +672,8 @@ button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highligh
 <footer>依照「Bass VI × Guitar Language 六個月學習計劃」整理。勾選的進度只存在這個瀏覽器。</footer>
 </div>
 
+<button class="to-top" id="toTop" aria-label="回到最上面" title="回到最上面" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5l-7 7m7-7l7 7M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
 <script>
 const LETTERS = ['C','D','E','F','G','A','B'];
 const LETTER_PC = [0,2,4,5,7,9,11];
@@ -543,6 +682,14 @@ const ROOTS = [
   ['F♯',3,1],['G',4,0],['A♭',5,-1],['A',5,0],['B♭',6,-1],['B',6,0]
 ].map(([n,l,a]) => ({ n, l, pc: (LETTER_PC[l] + a + 12) % 12 }));
 const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+// 小調／小和弦類用實務常見的名字：C♯m、G♯m（不叫 D♭m、A♭m）
+const MINOR_ALT = { 'D♭': { n: 'C♯', l: 0, pc: 1 }, 'A♭': { n: 'G♯', l: 4, pc: 8 } };
+// 首調唱名（Do = 主音）；大調音階各級的半音數
+const SOL = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const MAJ_S = [0,2,4,5,7,9,11];
+const ACC = { '-2': '𝄫', '-1': '♭', '0': '', '1': '♯', '2': '𝄪' };
+// 五度圈實用 12 調（順時針）
+const CIRCLE = ['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'];
 
 // Interval 標籤 → [半音數, 級數]
 const IV = {
@@ -585,10 +732,13 @@ const SETS = {
   melodic:  { g: 'minor', name: 'Melodic Minor 旋律小調', iv: ['R','2','♭3','4','5','6','7'], sfx: ' Melodic Minor' }
 };
 Object.values(SETS).forEach(s => { s.ents = s.iv.map(l => ({ l, s: IV[l][0], d: IV[l][1] })); });
+['ivmin','minor','dim','m7','m7b5','dim7','minpent','blues','dorian','phrygian','aeolian','locrian','harmonic','melodic']
+  .forEach(k => { SETS[k].minor = true; });
 
 const STRINGS = [ ['E',4,1,52], ['B',11,1.3,47], ['G',7,1.6,43], ['D',2,2,38], ['A',9,2.5,33], ['E',4,3,28] ]; // 高音在上，同 TAB；最後一欄是開放弦的 MIDI 音高
-const FRETS = 15;
-const RANGES = [[0,15,'全指板 0–15'],[0,4,'0–4 品'],[3,7,'3–7 品'],[5,9,'5–9 品'],[7,12,'7–12 品'],[12,15,'12–15 品']];
+const RANGES = [[0,15,'全指板 0–15'],[0,21,'延伸到 21 品（高把位）'],[0,12,'0–12 品（一個八度）'],[0,4,'0–4 品'],[3,7,'3–7 品'],[5,9,'5–9 品'],[7,12,'7–12 品'],[12,15,'12–15 品'],[12,21,'12–21 品']];
+const STR_LABEL = ['第 1 弦 E（高）','第 2 弦 B','第 3 弦 G','第 4 弦 D','第 5 弦 A','第 6 弦 E（低）'];
+function nFrets() { return state.range[1] > 15 ? 21 : 15; } // Bass VI 有 21 品；平常只畫到 15 品比較好看
 
 function spell(root, e) {
   const li = (root.l + e.d - 1) % 7;
@@ -608,16 +758,41 @@ function titleOf(rootName, key) {
 function shortOf(rootName, key) { const s = SETS[key]; return s.short !== undefined ? rootName + s.short : titleOf(rootName, key); }
 function octave(midi) { return Math.floor(midi / 12) - 1; }
 function inRange(f) { return f >= state.range[0] && f <= state.range[1]; }
+// 這一格有沒有在練習範圍內：品的範圍 + 弦的篩選
+function inZone(si, f) { return inRange(f) && (state.str < 0 || si === state.str); }
+function cellZone(c) { return inZone(+c.dataset.k.split(':')[0], +c.dataset.f); }
+// 依內容決定 Root 的寫法：小調類把 D♭、A♭ 改叫 C♯、G♯
+function keyRoot(root, setKey) { return SETS[setKey] && SETS[setKey].minor && MINOR_ALT[root.n] || root; }
+// 首調唱名：大調音階的音直接叫 Do Re Mi…，變化音加升降記號，例如 ♭Mi、♯Fa
+function solf(e) { return ACC[((e.s - MAJ_S[e.d - 1] + 18) % 12) - 6] + SOL[e.d - 1]; }
+function cofStep(root, dir) {
+  const i = CIRCLE.findIndex(n => rootByName(n).pc === root.pc);
+  if (dir === 'rand') { let j; do { j = Math.floor(Math.random() * 12); } while (j === i); return rootByName(CIRCLE[j]); }
+  return rootByName(CIRCLE[(i + (dir === 'ccw' ? 11 : 1)) % 12]);
+}
+// 某個音在某個大調裡的角色（用音名的字母判斷級數），例如 E 在 D♭ 大調 = ♯2、調外音
+function degreeIn(key, pc, letter) {
+  const d = (letter - key.l + 7) % 7 + 1;
+  const alt = ((pc - key.pc - MAJ_S[d - 1] + 18) % 12) - 6;
+  return { d, alt, inKey: alt === 0, label: ACC[alt] + d, scaleTone: spell(key, { s: MAJ_S[d - 1], d }) };
+}
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 
-const state = { root: rootByName('A'), set: 'note', label: 'interval', mode: 'view', range: [0, 15], answer: 'click', order: 'any', randRoot: true };
+const state = { root: rootByName('A'), set: 'note', label: 'interval', mode: 'view', range: [0, 15], str: -1, answer: 'click', order: 'any',
+  rootMode: 'rand', cofDir: 'cw', openStr: 'one', seqDir: 'up', seqSing: false };
 const quiz = { root: ROOTS[9], ents: [], title: '', single: true, units: [], hits: new Set(), total: 0, start: 0, timer: null, done: false, msg: '' };
+const openQ = { si: 0, answered: false, picked: null, right: 0, total: 0, streak: 0 };
+const seq = { steps: [], i: 0, phase: 'play', hits: new Set(), done: false, start: 0, timer: null };
+const IONIAN = () => SETS.ionian.ents;
 
 // 目前作用中的「目標音組」：看的模式是選單內容，測驗模式是題目
 function target() {
   if (state.mode === 'quiz') return { root: quiz.root, ents: quiz.ents, title: quiz.title };
-  return { root: state.root, ents: SETS[state.set].ents, title: titleOf(state.root.n, state.set), char: SETS[state.set].char };
+  if (state.mode === 'open') return { root: state.root, ents: openQ.answered ? IONIAN() : [], title: state.root.n + ' 大調' };
+  if (state.mode === 'seq') return { root: state.root, ents: IONIAN(), title: state.root.n + ' 大調' };
+  const r = keyRoot(state.root, state.set);
+  return { root: r, ents: SETS[state.set].ents, title: titleOf(r.n, state.set), char: SETS[state.set].char };
 }
 function entFor(t, pc) { return t.ents.find(e => (t.root.pc + e.s) % 12 === pc); }
 
@@ -627,9 +802,54 @@ const rootSeg = $('rootSeg'), setSel = $('setSel'), rangeSel = $('rangeSel');
 ROOTS.forEach(r => {
   const b = document.createElement('button');
   b.textContent = r.n; b.dataset.v = r.n;
-  b.addEventListener('click', () => { state.root = r; if (state.mode === 'quiz') newQuiz(); render(); });
+  b.addEventListener('click', () => { state.root = r; rootChanged(); });
   rootSeg.appendChild(b);
 });
+// 換了 Root（調）之後，各模式要重新出題
+function rootChanged() {
+  if (state.mode === 'quiz') newQuiz();
+  else if (state.mode === 'open') newOpenQ(false);
+  else if (state.mode === 'seq') newSeq();
+  render();
+}
+$('cofSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.root = cofStep(state.root, b.dataset.d); rootChanged();
+});
+const strSel = $('strSel');
+strSel.innerHTML = '<option value="-1">全部 6 條</option>' + STR_LABEL.map((l, i) => `<option value="${i}">${l}</option>`).join('');
+strSel.addEventListener('change', () => {
+  state.str = +strSel.value;
+  if (state.mode === 'seq' && state.str < 0) state.str = 0; // 單弦音序一定要選一條弦
+  if (state.mode === 'quiz') newQuiz(); else if (state.mode === 'seq') newSeq();
+  render();
+});
+let savedView = null; // 進入單弦音序前的範圍和弦，離開時還原
+let savedLabel = null;
+function enterMode(m) {
+  const prev = state.mode;
+  state.mode = m;
+  stopTimer(); stopSeqTimer();
+  if (prev === 'seq' && m !== 'seq' && savedView) { state.range = savedView.range; state.str = savedView.str; savedView = null; }
+  // 這兩個練習用唱名思考，指板也跟著顯示唱名；離開時還原原本的標示
+  const solfMode = x => x === 'open' || x === 'seq';
+  if (solfMode(m) && !solfMode(prev)) { savedLabel = state.label; state.label = 'solf'; }
+  else if (!solfMode(m) && solfMode(prev) && savedLabel) { state.label = savedLabel; savedLabel = null; }
+  if (m === 'quiz') newQuiz();
+  else if (m === 'open') newOpenQ(false);
+  else if (m === 'seq') {
+    if (prev !== 'seq') savedView = { range: state.range, str: state.str };
+    state.range = [0, 12];
+    if (state.str < 0) state.str = 0;
+    newSeq();
+  }
+  setVerdict(null, '');
+  render();
+}
+document.querySelectorAll('.cofdir').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.cofDir = b.dataset.v; render();
+}));
 GROUPS.forEach(([g, label]) => {
   const og = document.createElement('optgroup'); og.label = label;
   Object.entries(SETS).filter(([, s]) => s.g === g).forEach(([k, s]) => {
@@ -638,46 +858,72 @@ GROUPS.forEach(([g, label]) => {
   setSel.appendChild(og);
 });
 RANGES.forEach(([a, b, label]) => { const o = document.createElement('option'); o.value = a + '-' + b; o.textContent = label; rangeSel.appendChild(o); });
-setSel.addEventListener('change', () => { state.set = setSel.value; if (state.mode === 'quiz') newQuiz(); render(); });
-rangeSel.addEventListener('change', () => { state.range = rangeSel.value.split('-').map(Number); if (state.mode === 'quiz') newQuiz(); render(); });
-const SEGS = { labelSeg: 'label', modeSeg: 'mode', ansSeg: 'answer', orderSeg: 'order' };
+setSel.addEventListener('change', () => {
+  state.set = setSel.value;
+  if (state.mode === 'open' || state.mode === 'seq') { enterMode('view'); return; } // 選了內容就回到「看」
+  if (state.mode === 'quiz') newQuiz();
+  render();
+});
+rangeSel.addEventListener('change', () => {
+  state.range = rangeSel.value.split('-').map(Number);
+  if (state.mode === 'quiz') newQuiz(); else if (state.mode === 'seq') newSeq();
+  render();
+});
+const SEGS = { labelSeg: 'label', modeSeg: 'mode', ansSeg: 'answer', orderSeg: 'order', rootModeSeg: 'rootMode', openStrSeg: 'openStr', seqDirSeg: 'seqDir' };
 Object.entries(SEGS).forEach(([id, key]) => {
   $(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || state[key] === b.dataset.v) return;
+    if (key === 'mode') { enterMode(b.dataset.v); return; }
     state[key] = b.dataset.v;
-    if (key === 'mode') { if (state.mode === 'quiz') newQuiz(); else stopTimer(); }
-    else if (key === 'answer' || key === 'order') newQuiz();
+    if (key === 'answer' || key === 'order') newQuiz();
+    else if (key === 'openStr') newOpenQ(false);
+    else if (key === 'seqDir') newSeq();
     render();
   });
 });
-$('randRoot').addEventListener('change', e => { state.randRoot = e.target.checked; newQuiz(); render(); });
-$('qNext').addEventListener('click', () => { newQuiz(); render(); });
+$('qNext').addEventListener('click', () => { newQuiz(true); render(); });
+$('oNext').addEventListener('click', () => { newOpenQ(true); render(); });
+$('sNext').addEventListener('click', () => { state.root = cofStep(state.root, state.cofDir); newSeq(); render(); });
+$('seqSing').addEventListener('change', e => { state.seqSing = e.target.checked; newSeq(); render(); });
 
 // ---------- 指板 ----------
 const board = $('board');
 let cells = [];
 function dotHtml(t, e, extra) {
-  const txt = state.label === 'interval' ? e.l : spell(t.root, e);
-  return `<span class="dot ${role(e)}${extra || ''}">${txt}</span>`;
+  const txt = state.label === 'interval' ? e.l : state.label === 'solf' ? solf(e) : spell(t.root, e);
+  return `<span class="dot ${role(e)}${extra || ''}${[...txt].length >= 4 ? ' sm' : ''}">${txt}</span>`;
 }
 function render() {
-  [...rootSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.root.n));
+  // 小調類內容時，Root 按鈕直接顯示 C♯、G♯
+  const minorNames = (state.mode === 'view' || state.mode === 'quiz') && SETS[state.set].minor;
+  [...rootSeg.children].forEach(b => {
+    b.textContent = minorNames && MINOR_ALT[b.dataset.v] ? MINOR_ALT[b.dataset.v].n : b.dataset.v;
+    b.setAttribute('aria-pressed', b.dataset.v === state.root.n);
+  });
   Object.entries(SEGS).forEach(([id, key]) => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state[key])));
+  document.querySelectorAll('.cofdir button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.cofDir));
   setSel.value = state.set;
   rangeSel.value = state.range.join('-');
-  const quizOn = state.mode === 'quiz';
+  strSel.value = state.str;
+  $('seqSing').checked = state.seqSing;
+  const mode = state.mode, quizOn = mode === 'quiz';
   $('quizbar').hidden = !quizOn;
-  $('readout').hidden = quizOn;
+  $('openbar').hidden = mode !== 'open';
+  $('seqbar').hidden = mode !== 'seq';
+  $('readout').hidden = mode !== 'view';
   $('orderCtrl').hidden = state.answer !== 'play' || quiz.single;
-  const lockRoot = quizOn && state.randRoot;
+  const lockRoot = quizOn && state.rootMode === 'rand';
   rootSeg.style.opacity = lockRoot ? .4 : 1; rootSeg.style.pointerEvents = lockRoot ? 'none' : '';
 
   const t = target();
-  if (!quizOn) {
+  if (mode === 'view') {
     $('readout').innerHTML = `<h3>${t.title}</h3><div class="formula">${t.ents.map(e =>
-      `<span style="background:var(${ROLE_VAR[role(e)]})">${e.l} = ${spell(t.root, e)}</span>`).join('')}</div>`
+      `<span style="background:var(${ROLE_VAR[role(e)]})">${state.label === 'solf' ? solf(e) : e.l} = ${spell(t.root, e)}</span>`).join('')}</div>`
       + (t.char ? `<span class="hint">特色音：${t.char}（指板上有外框的點）</span>` : '');
   }
+  const NF = nFrets();
+  board.classList.toggle('wide', NF > 15);
+  board.setAttribute('aria-label', `Bass VI 指板，0 到 ${NF} 品`);
 
   // 每格同時帶橫式（h）和直式（v）的格線位置，CSS 依螢幕方向決定用哪一組，轉手機時不用重畫
   // 橫式：一弦一列、一品一欄；直式（手機直拿）：一品一列、一弦一欄，低音 E 在左邊
@@ -686,35 +932,43 @@ function render() {
   let html = '';
   STRINGS.forEach(([name, open, w, om], si) => {
     html += `<div class="sname" style="${pos(si + 1, 1, 1, NS + 1 - si)}">${name}</div>`;
-    for (let f = 0; f <= FRETS; f++) {
+    for (let f = 0; f <= NF; f++) {
       const pc = (open + f) % 12, midi = om + f, key = si + ':' + f;
-      const e = entFor(t, pc);
+      const e = entFor(t, pc), zone = inZone(si, f), strOn = state.str < 0 || si === state.str;
       let dot = '';
       if (quizOn) dot = quiz.hits.has(key) && e ? dotHtml(t, e) : '<span class="dot ghost"></span>';
+      else if (mode === 'seq') dot = seq.hits.has(key) && e ? dotHtml(t, e) : (zone ? '<span class="dot ghost"></span>' : '');
       else if (e) dot = dotHtml(t, e, t.char === e.l ? ' char' : '');
-      const cls = 'cell' + (f === 0 ? ' open' : '') + (inRange(f) ? '' : ' dim');
-      html += `<button class="${cls}" style="--sw:${w}px;${pos(si + 1, f + 2, f + 2, NS + 1 - si)}" data-k="${key}" data-f="${f}" data-pc="${pc}" data-m="${midi}" aria-label="${name} 弦第 ${f} 品"${quizOn && state.answer === 'click' ? '' : ' tabindex="-1"'}>${dot}</button>`;
+      let cls = 'cell' + (f === 0 ? ' open' : '') + (zone ? '' : ' dim') + (strOn ? '' : ' off');
+      if (mode === 'open' && f === 0 && si === openQ.si) cls += ' ask';
+      if (mode === 'seq' && !seq.done && seq.steps[seq.i] && seq.steps[seq.i].k === key && seq.hint) cls += ' next';
+      const clickable = (quizOn && state.answer === 'click') || mode === 'seq';
+      html += `<button class="${cls}" style="--sw:${w}px;${pos(si + 1, f + 2, f + 2, NS + 1 - si)}" data-k="${key}" data-f="${f}" data-pc="${pc}" data-m="${midi}" aria-label="${name} 弦第 ${f} 品"${clickable ? '' : ' tabindex="-1"'}>${dot}</button>`;
     }
   });
   html += `<div class="fretnums"><span style="${pos(NS + 1, 1, 1, 1)}"></span>`;
-  for (let f = 0; f <= FRETS; f++) {
-    const cls = f === 12 ? 'mk mk2' : [3,5,7,9,15].includes(f) ? 'mk' : '';
+  for (let f = 0; f <= NF; f++) {
+    const cls = f === 12 ? 'mk mk2' : [3,5,7,9,15,17,19,21].includes(f) ? 'mk' : '';
     html += `<span class="${cls}" style="${pos(NS + 1, f + 2, f + 2, 1)}">${f}</span>`;
   }
   board.innerHTML = html + '</div>';
   cells = [...board.querySelectorAll('.cell')];
   if (quizOn) renderQuizBar();
+  else if (mode === 'open') renderOpenBar();
+  else if (mode === 'seq') renderSeqBar();
   applyLive();
 }
 
 // ---------- 找音測驗 ----------
 function stopTimer() { clearInterval(quiz.timer); quiz.timer = null; }
 function tick() { $('qTime').textContent = ((performance.now() - quiz.start) / 1000).toFixed(1) + ' 秒'; }
-function newQuiz() {
+// next = 按了「下一題」；五度圈只在按下一題時才往前走一個調
+function newQuiz(next) {
   stopTimer();
   const key = state.set;
-  let root = state.root;
-  if (state.randRoot) { do { root = ROOTS[Math.floor(Math.random() * 12)]; } while (root === quiz.root); }
+  if (state.rootMode === 'rand') { let r; do { r = ROOTS[Math.floor(Math.random() * 12)]; } while (r.pc === quiz.root.pc); state.root = r; }
+  else if (state.rootMode === 'cof' && next) state.root = cofStep(state.root, 'cw');
+  const root = keyRoot(state.root, key);
   quiz.root = root;
   quiz.ents = SETS[key].ents;
   quiz.title = titleOf(root.n, key);
@@ -734,12 +988,12 @@ function newQuiz() {
 
   // 點指板：範圍內每個正確的位置都要點到
   quiz.total = 0;
-  STRINGS.forEach(([, open]) => { for (let f = state.range[0]; f <= state.range[1]; f++) if (entFor(t, (open + f) % 12)) quiz.total++; });
+  STRINGS.forEach(([, open], si) => { for (let f = state.range[0]; f <= state.range[1]; f++) if (inZone(si, f) && entFor(t, (open + f) % 12)) quiz.total++; });
 
   // 用彈的：單音題要彈出範圍內每個八度；和弦／音階題要彈出每個組成音
   if (quiz.single) {
     const e = quiz.ents[0], ms = new Set();
-    STRINGS.forEach(([, open, , om]) => { for (let f = state.range[0]; f <= state.range[1]; f++) if ((open + f) % 12 === (root.pc + e.s) % 12) ms.add(om + f); });
+    STRINGS.forEach(([, open, , om], si) => { for (let f = state.range[0]; f <= state.range[1]; f++) if (inZone(si, f) && (open + f) % 12 === (root.pc + e.s) % 12) ms.add(om + f); });
     quiz.units = [...ms].sort((a, b) => a - b).map(m => ({ id: m, l: '?', name: spell(root, e) + octave(m), e, found: false }));
   } else {
     quiz.units = quiz.ents.map(e => ({ id: (root.pc + e.s) % 12, l: e.l, name: spell(root, e), e, found: false }));
@@ -767,7 +1021,7 @@ function renderQuizBar() {
   const total = state.answer === 'click' ? quiz.total : quiz.units.length;
   $('qStat').textContent = state.answer === 'click' ? `位置 ${n} / ${total}` : `彈對 ${n} / ${total}`;
   let hint;
-  if (state.answer === 'click') hint = `點出「${RANGES.find(r => r[0] === state.range[0] && r[1] === state.range[1])[2]}」裡所有屬於 ${quiz.title} 的位置。點錯會閃紅色並顯示那格的音名。`;
+  if (state.answer === 'click') hint = `點出「${RANGES.find(r => r[0] === state.range[0] && r[1] === state.range[1])[2]}${state.str < 0 ? '' : '、' + STR_LABEL[state.str]}」裡所有屬於 ${quiz.title} 的位置。點錯會閃紅色並顯示那格的音名。`;
   else if (!bridge) hint = '「用彈的」需要即時音訊，這個瀏覽器不支援收音。請改用 Safari 或 Chrome，並用 https 網址打開。';
   else if (!audio.running) hint = '先在下面按「開始聆聽」，再彈出題目的音。';
   else if (quiz.single) hint = `在範圍內把每個八度的 ${quiz.title.replace('所有的 ', '')} 都彈一次（共 ${quiz.units.length} 個八度）。`;
@@ -775,8 +1029,12 @@ function renderQuizBar() {
   $('qHint').innerHTML = quiz.msg ? quiz.msg + '　' + hint : hint;
 }
 board.addEventListener('click', e => {
+  if (state.mode === 'seq') { // 單弦音序：點指板也算「彈了這個音」，沒有麥克風也能練
+    const c = e.target.closest('.cell'); if (c && cellZone(c)) seqInput(+c.dataset.m, 'click', c.dataset.k);
+    return;
+  }
   if (state.mode !== 'quiz' || state.answer !== 'click' || quiz.done) return;
-  const c = e.target.closest('.cell'); if (!c || !inRange(+c.dataset.f)) return;
+  const c = e.target.closest('.cell'); if (!c || !cellZone(c)) return;
   const t = target(), pc = +c.dataset.pc, ent = entFor(t, pc), key = c.dataset.k;
   if (ent) {
     quiz.hits.add(key);
@@ -788,6 +1046,126 @@ board.addEventListener('click', e => {
   }
   renderQuizBar();
 });
+
+// ---------- 空弦是幾級 ----------
+function newOpenQ(next) {
+  if (next) state.root = cofStep(state.root, state.cofDir);
+  openQ.si = state.openStr === 'all' ? Math.floor(Math.random() * 6) : 0;
+  openQ.answered = false; openQ.picked = null;
+}
+function openInfo() { const [name, pc] = STRINGS[openQ.si]; return degreeIn(state.root, pc, LETTERS.indexOf(name)); }
+function renderOpenBar() {
+  const key = state.root, name = STRINGS[openQ.si][0], info = openInfo();
+  const correct = info.inKey ? String(info.d) : 'out';
+  $('oQ').textContent = `${key.n} 大調：第 ${openQ.si + 1} 弦空弦 ${name} 是幾級？`;
+  const btn = (a, main, sub) => {
+    let cls = '';
+    if (openQ.answered) cls = a === correct ? 'right' : a === openQ.picked ? 'wrong' : '';
+    return `<button data-a="${a}" class="${cls}"${openQ.answered ? ' disabled' : ''}>${main}<small>${sub}</small></button>`;
+  };
+  $('oAns').innerHTML = SOL.map((s, i) => btn(String(i + 1), i + 1, s)).join('') + btn('out', '調外音', '不在這個調');
+  const v = $('oVerdict');
+  if (!openQ.answered) { v.className = 'verdict'; v.innerHTML = '想一想再按。答完後指板會顯示整個大調，可以看 Do 在哪裡。'; }
+  else {
+    const ok = openQ.picked === correct;
+    v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    v.innerHTML = (ok ? '✓ ' : '✗ ') + (info.inKey
+      ? `${key.n} 大調裡，空弦 ${name} 是 <b>${info.d}</b> 級（${SOL[info.d - 1]}）。`
+      : `${key.n} 大調用的是 ${info.scaleTone}（${info.d} 級 ${SOL[info.d - 1]}），空弦 ${name} ${info.alt > 0 ? '高' : '低'}了半音，是調外音（<b>${info.label}</b>）。`);
+  }
+  $('oStat').textContent = openQ.total ? `答對 ${openQ.right} / ${openQ.total}　連續答對 ${openQ.streak}` : '';
+}
+$('oAns').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || openQ.answered) return;
+  const info = openInfo(), correct = info.inKey ? String(info.d) : 'out';
+  openQ.answered = true; openQ.picked = b.dataset.a; openQ.total++;
+  if (b.dataset.a === correct) { openQ.right++; openQ.streak++; } else openQ.streak = 0;
+  render();
+});
+
+// ---------- 單弦音序：沿著一條弦，照順序彈出這個大調的每個音（可以加唱） ----------
+function stopSeqTimer() { clearInterval(seq.timer); seq.timer = null; }
+function seqTick() { $('sTime').textContent = seq.start ? ((performance.now() - seq.start) / 1000).toFixed(1) + ' 秒' : ''; }
+function seqStr() { return state.str < 0 ? 0 : state.str; }
+function newSeq() {
+  stopSeqTimer();
+  const si = seqStr(), [, open, , om] = STRINGS[si], t = { root: state.root, ents: IONIAN() };
+  let steps = [];
+  for (let f = state.range[0]; f <= state.range[1]; f++) {
+    const e = entFor(t, (open + f) % 12);
+    if (e) steps.push({ m: om + f, f, e, k: si + ':' + f });
+  }
+  if (state.seqDir === 'updown') steps = steps.concat(steps.slice(0, -1).reverse());
+  Object.assign(seq, { steps, i: 0, phase: 'play', hits: new Set(), done: false, start: 0, miss: 0, hint: false });
+  setSeqVerdict(null, '');
+  seqTick();
+}
+function setSeqVerdict(ok, html) {
+  const v = $('sVerdict');
+  v.className = 'verdict' + (ok === true ? ' ok' : ok === false ? ' no' : '');
+  v.innerHTML = html;
+}
+function seqAdvance(msg) {
+  seq.phase = 'play'; seq.i++; seq.miss = 0; seq.hint = false;
+  if (seq.i >= seq.steps.length) {
+    seq.done = true; stopSeqTimer(); seqTick();
+    msg += `　<span class="done-msg">${state.root.n} 大調完成！按「下一個調」繼續。</span>`;
+  }
+  setSeqVerdict(true, msg);
+  render();
+}
+// src：'click' 點指板、'audio' 即時音訊
+function seqInput(m, src) {
+  if (seq.done || !seq.steps.length) return;
+  const key = state.root, st = seq.steps[seq.i], t = { root: key, ents: IONIAN() };
+  const nm = x => { const e = entFor(t, x % 12); return e ? spell(key, e) : SHARP[x % 12]; };
+  if (seq.phase === 'sing') {
+    if (src !== 'audio') return; // 點指板不算唱
+    if (m % 12 === st.m % 12) seqAdvance(`✓ 唱對了：${solf(st.e)}`);
+    else setSeqVerdict(false, `唱出來是 ${nm(m)}，要唱 ${solf(st.e)}（${spell(key, st.e)}）`);
+    return;
+  }
+  if (m === st.m) {
+    if (!seq.start) { seq.start = performance.now(); seq.timer = setInterval(seqTick, 100); }
+    seq.hits.add(st.k);
+    if (state.seqSing && audio.running) {
+      seq.phase = 'sing'; seq.miss = 0; seq.hint = false;
+      setSeqVerdict(true, `✓ ${spell(key, st.e)}（${solf(st.e)}）　現在把弦悶住，唱一次「${solf(st.e)}」`);
+      render();
+      return;
+    }
+    seqAdvance(`✓ ${spell(key, st.e)}（${solf(st.e)}）`);
+    return;
+  }
+  seq.miss++;
+  if (seq.miss >= 2) seq.hint = true;
+  const e = entFor(t, m % 12);
+  let msg;
+  if (!e) msg = `✗ ${nm(m)} 不在 ${key.n} 大調裡`;
+  else if (m % 12 === st.m % 12) msg = `✗ ${nm(m)} 音名對了，但八度不對，要在${STR_LABEL[seqStr()]}的範圍內`;
+  else msg = `✗ ${nm(m)}（${solf(e)}）是這個調的音，但下一個是 ${solf(st.e)}`;
+  if (seq.hint) msg += '。虛線圈就是下一格。';
+  setSeqVerdict(false, msg);
+  render();
+}
+function renderSeqBar() {
+  const key = state.root, si = seqStr(), [name, pc] = STRINGS[si];
+  $('sTarget').textContent = `${key.n} 大調`;
+  $('sChips').innerHTML = seq.steps.map((s, i) => {
+    if (i < seq.i || (i === seq.i && seq.phase === 'sing')) {
+      const on = `<span class="on" style="background:var(${ROLE_VAR[role(s.e)]})">${spell(key, s.e)}</span>`;
+      return i === seq.i ? `<span class="sing">唱 ${solf(s.e)}</span>` : on;
+    }
+    return `<span>${solf(s.e)}</span>`;
+  }).join('');
+  const od = degreeIn(key, pc, LETTERS.indexOf(name));
+  let h = `${STR_LABEL[si]}：空弦 ${name} 在 ${key.n} 大調是 `
+    + (od.inKey ? `${od.d} 級（${SOL[od.d - 1]}），從空弦開始。` : `調外音（${od.label}），從第一個調內的音開始。`)
+    + `照順序彈出 ${state.range[0]}–${state.range[1]} 品裡 ${key.n} 大調的每個音，邊彈邊唸唱名。`;
+  if (state.seqSing) h += audio.running ? '每個音彈完先把弦悶住，再唱同一個唱名，哪個八度都可以。' : '「唱」需要打開下面的即時音訊；沒打開時只檢查彈的部分。';
+  if (!audio.running) h += bridge ? '可以直接點指板作答，或打開即時音訊用彈的。' : '請點指板作答。';
+  $('sHint').textContent = h;
+}
 
 // ---------- 即時音訊：Mac app 用原生收音，瀏覽器（iPhone／iPad）用 Web Audio ----------
 // YIN 音高偵測，和 app/PitchDetector.swift 同一套參數；
@@ -965,6 +1343,8 @@ function setLive(m, cents) {
   nd.className = Math.abs(cents) <= 10 ? 'in' : 'off';
 }
 function noteOn(m) {
+  if (state.mode === 'seq') { seqInput(m, 'audio'); return; }
+  if (state.mode === 'open') { setVerdict(null, liveName(m) + octave(m)); return; }
   const t = target(), pc = m % 12, ent = entFor(t, pc), name = liveName(m) + octave(m);
   if (state.mode === 'quiz' && state.answer === 'play') {
     if (quiz.done) return;
@@ -980,7 +1360,7 @@ function noteOn(m) {
     }
     if (u.found) { setVerdict(null, `${name} 已經彈過了`); return; }
     u.found = true;
-    cells.forEach(c => { if (+c.dataset.m === m && inRange(+c.dataset.f)) quiz.hits.add(c.dataset.k); });
+    cells.forEach(c => { if (+c.dataset.m === m && cellZone(c)) quiz.hits.add(c.dataset.k); });
     setVerdict(true, `✓ ${name}（${ent.l}）`);
     finishIfDone();
     render();
@@ -1024,6 +1404,7 @@ window.__audio = {
     if (s.error) setSettingsOpen(true, false);
     if (!s.running) { setLive(null); $('aLevel').style.width = '0'; setVerdict(null, ''); }
     if (state.mode === 'quiz') renderQuizBar();
+    else if (state.mode === 'seq') { if (!s.running && seq.phase === 'sing') seqAdvance('已停止聆聽，這個音略過唱'); else renderSeqBar(); }
   },
   pitch(p) {
     const db = 20 * Math.log10(Math.max(p.rms, 1e-6));
@@ -1076,7 +1457,9 @@ if (bridge) {
 }
 
 function showOnBoard(root, set) {
-  state.root = rootByName(root); state.set = set; state.mode = 'view'; state.range = [0, 15]; stopTimer();
+  state.root = rootByName(root); state.set = set;
+  enterMode('view');
+  state.range = [0, 15]; state.str = -1;
   render();
   $('fretboard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -1244,6 +1627,41 @@ monthsEl.addEventListener('change', e => {
   const c = e.target.closest('input[data-w]'); if (!c) return;
   done[c.dataset.w] = c.checked; store('bassvi-progress', done); updProgress();
   $('w' + c.dataset.w).classList.toggle('done', c.checked);
+});
+
+// ---------- 五度圈附加練習 ----------
+(() => {
+  const C = rootByName('C');
+  $('openTable').innerHTML = [...STRINGS].reverse().map(([n, pc], i) => {
+    const d = degreeIn(C, pc, LETTERS.indexOf(n));
+    return `<span><small>${6 - i} 弦</small>${n}<b>${SOL[d.d - 1]}</b><small>${d.d}</small></span>`;
+  }).join('');
+  $('eTable').innerHTML = CIRCLE.map(n => {
+    const d = degreeIn(rootByName(n), 4, LETTERS.indexOf('E'));
+    return d.inKey ? `<span>${n}<b>${d.d} ${SOL[d.d - 1]}</b></span>`
+                   : `<span class="out">${n}<b>${d.label}</b><small>調外</small></span>`;
+  }).join('');
+})();
+$('cof').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  state.root = rootByName('C');
+  if (b.dataset.go === 'viewC') { state.set = 'ionian'; enterMode('view'); state.label = 'solf'; state.str = -1; render(); }
+  else enterMode(b.dataset.go);
+  $('fretboard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
+// ---------- 回到最上面 ----------
+const toTop = $('toTop');
+toTop.hidden = false;
+function updTop() {
+  const hide = scrollY < 600;
+  toTop.classList.toggle('hide', hide);
+  toTop.tabIndex = hide ? -1 : 0;
+}
+addEventListener('scroll', updTop, { passive: true });
+updTop();
+toTop.addEventListener('click', () => {
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 
 updProgress();

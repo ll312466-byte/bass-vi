@@ -1,5 +1,5 @@
 // 離線快取：有網路時一律抓最新版（更新網站後馬上生效），沒網路時用上次存下來的
-const CACHE = 'bassvi-d6292f82ea';
+const CACHE = 'bassvi-2870d27aa6';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
