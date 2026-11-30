@@ -555,7 +555,9 @@ const GROUPS = [
 ];
 const SETS = {
   note:     { g: 'single',   name: '單音：找所有位置', iv: ['R'] },
-  all:      { g: 'interval', name: '全部 Interval（測驗時隨機出一個）', iv: ['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'] },
+  all:      { g: 'interval', name: '全部 Interval（測驗時隨機出一個）', iv: ['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'], pool: '' },
+  ivmaj:    { g: 'interval', name: '大調音階的 Interval（2 3 4 5 6 7）', iv: ['R','2','3','4','5','6','7'], pool: ' 大調', sfx: ' 大調音階的 Interval' },
+  ivmin:    { g: 'interval', name: '小調音階的 Interval（2 ♭3 4 5 ♭6 ♭7）', iv: ['R','2','♭3','4','5','♭6','♭7'], pool: ' 小調', sfx: ' 小調音階的 Interval' },
   major:    { g: 'triad', name: 'Major（1 3 5）', iv: ['R','3','5'], sfx: '' },
   minor:    { g: 'triad', name: 'Minor（1 ♭3 5）', iv: ['R','♭3','5'], sfx: 'm' },
   dim:      { g: 'triad', name: 'Diminished（1 ♭3 ♭5）', iv: ['R','♭3','♭5'], sfx: 'dim' },
@@ -716,11 +718,15 @@ function newQuiz() {
   quiz.root = root;
   quiz.ents = SETS[key].ents;
   quiz.title = titleOf(root.n, key);
-  if (key === 'all') {
-    const pool = quiz.ents.filter(e => e.l !== 'R');
+  // Interval 類：每題從這組音裡隨機抽一個（不抽 Root、不跟上一題重複）
+  if (SETS[key].pool !== undefined) {
+    const prev = quiz.lastIv;
+    let pool = quiz.ents.filter(e => e.l !== 'R');
+    if (pool.length > 1) pool = pool.filter(e => e.l !== prev);
     const e = pool[Math.floor(Math.random() * pool.length)];
     quiz.ents = [e];
-    quiz.title = `${root.n} 的 ${e.l}`;
+    quiz.lastIv = e.l;
+    quiz.title = SETS[key].pool ? `${root.n}${SETS[key].pool}的 ${e.l}` : `${root.n} 的 ${e.l}`;
   }
   quiz.single = quiz.ents.length === 1;
   quiz.hits = new Set(); quiz.done = false; quiz.msg = '';
