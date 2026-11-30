@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bass VI 指板語言</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1E2533">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bass VI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 單欄閱讀流，頂部目標 → 指板工具 → 每日課表 → 24 週時間軸（依月份分段）→ 畢業標準 */
+:root {
+  --bg: #EDEFF3;
+  --surface: #FFFFFF;
+  --ink: #161A22;
+  --muted: #5B6372;
+  --line: #D6DAE2;
+  --accent: #2F5BD3;
+  --accent-soft: #E1E8F8;
+  --teal: #13808A;
+  --amber: #B07415;
+  --violet: #6A4BC9;
+  --other: #7D879A;
+  --board: #1E2533;
+  --board-line: #56627A;
+  --string: #C3CCDA;
+  --dot-ink: #FFFFFF;
+  --good: #23824A;
+  --bad: #C2362F;
+  --f-display: "Bricolage Grotesque", "Noto Sans TC", system-ui, sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D25; --ink: #E7E9EF; --muted: #9AA2B1; --line: #2C313C;
+    --accent: #6E95F5; --accent-soft: #1D2740; --teal: #3CB8C2; --amber: #E0A846; --violet: #A58CF4;
+    --other: #7C8596; --board: #161C28; --board-line: #47526A; --string: #9AA6BA; --dot-ink: #111319;
+    --good: #4CC27A; --bad: #F06A62; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D25; --ink: #E7E9EF; --muted: #9AA2B1; --line: #2C313C;
+  --accent: #6E95F5; --accent-soft: #1D2740; --teal: #3CB8C2; --amber: #E0A846; --violet: #A58CF4;
+  --other: #7C8596; --board: #161C28; --board-line: #47526A; --string: #9AA6BA; --dot-ink: #111319;
+  --good: #4CC27A; --bad: #F06A62; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 19px; font-weight: 700; }
+p { margin: 0; }
+.mono { font-family: var(--f-mono); }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.lede { color: var(--muted); max-width: 62ch; }
+.section-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Hero ---------- */
+.hero { padding-top: 56px; display: grid; gap: 28px; }
+.hero h1 { font-size: clamp(38px, 7vw, 68px); font-weight: 800; letter-spacing: -0.02em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.tuning { display: flex; gap: 6px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 13px; color: var(--muted); align-items: center; }
+.tuning b { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); }
+.goal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 16px; }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 500; }
+.chain span { padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 15px; }
+.chain i { font-style: normal; color: var(--accent); font-family: var(--f-mono); }
+.shift { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+.shift div { padding: 12px 16px; border-radius: 10px; border: 1px dashed var(--line); text-align: center; color: var(--muted); }
+.shift div:last-child { border: 1px solid var(--accent); color: var(--ink); font-weight: 700; }
+.shift > span { color: var(--accent); font-family: var(--f-mono); }
+.premises { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+.premises span { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--surface); }
+.premises span.key { border-color: var(--accent); color: var(--ink); }
+.genres { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-family: var(--f-display); font-weight: 700; font-size: 17px; }
+.genres i { font-style: normal; color: var(--muted); font-family: var(--f-mono); font-weight: 500; }
+
+/* ---------- Sticky nav ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px; border-bottom: 1px solid var(--line); margin-top: -40px; }
+.nav-inner { max-width: 980px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav a { flex: none; font-size: 14px; text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.nav a:hover { color: var(--ink); border-color: var(--line); }
+.nav .prog { margin-left: auto; flex: none; font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; padding-left: 12px; }
+.nav .bar { width: 80px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.nav .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+
+/* ---------- Fretboard ---------- */
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.ctrl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctrl label, .ctrl .lab { font-size: 12px; font-family: var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { border: 1px solid var(--line); background: var(--bg); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-family: var(--f-mono); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.readout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+.readout h3 { font-size: 22px; }
+.formula { display: flex; gap: 6px; flex-wrap: wrap; }
+.formula span { font-family: var(--f-mono); font-size: 13px; padding: 2px 8px; border-radius: 4px; color: var(--dot-ink); font-weight: 700; }
+.board-scroll { overflow-x: auto; border-radius: 10px; }
+.board { display: grid; grid-template-columns: 28px 40px repeat(15, minmax(36px, 1fr)); min-width: 608px; background: var(--board); border-radius: 10px; padding: 10px 8px 4px 0; }
+.board .sname, .board .cell, .fretnums span { grid-row: var(--hr); grid-column: var(--hc); }
+.board .sname { display: grid; place-items: center; font-family: var(--f-mono); font-size: 12px; color: var(--string); height: 38px; }
+.cell { position: relative; height: 38px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; border-right: 2px solid var(--board-line); }
+.cell::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--sw, 1px); background: var(--string); transform: translateY(-50%); }
+.cell.open { border-right: 6px solid var(--string); }
+.cell.open::before { opacity: .35; }
+.dot { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-size: 12px; font-weight: 700; color: var(--dot-ink); transition: transform .15s; }
+.dot.r-root { background: var(--accent); }
+.dot.r-third { background: var(--teal); }
+.dot.r-fifth { background: var(--amber); }
+.dot.r-seventh { background: var(--violet); }
+.dot.r-other { background: var(--other); }
+.dot.ghost { background: transparent; }
+.cell:hover .dot.ghost { background: var(--board-line); }
+.dot.hit { background: var(--good); }
+.dot.miss { background: var(--bad); animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.fretnums { display: contents; }
+.fretnums span { font-family: var(--f-mono); font-size: 11px; color: var(--string); text-align: center; padding-top: 4px; height: 24px; }
+.fretnums span.mk { color: var(--ink); background: none; }
+.fretnums span.mk::after { content: " ●"; color: var(--string); font-size: 8px; vertical-align: 2px; }
+.fretnums span.mk2::after { content: " ●●"; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.quizbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); }
+.quizbar .target { font-family: var(--f-display); font-weight: 800; font-size: 28px; color: var(--accent); min-width: 2ch; }
+.quizbar .stat { font-family: var(--f-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 6px; font-size: 14px; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.hint { font-size: 14px; color: var(--muted); }
+.cell.dim { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .32); }
+.cell.dim .dot { opacity: .3; }
+.cell::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; border-radius: 50%; transform: translate(-50%, -50%); border: 3px solid transparent; display: none; pointer-events: none; }
+.cell.live::after { display: block; border-color: var(--string); }
+.cell.live.ok::after { border-color: var(--good); box-shadow: 0 0 12px var(--good); }
+.cell.live.no::after { border-color: var(--bad); box-shadow: 0 0 12px var(--bad); }
+.dot.char { box-shadow: 0 0 0 2px var(--board), 0 0 0 4px var(--string); }
+.quizbar { flex-direction: column; align-items: stretch; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.quiz-main { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.quiz-main .target { font-size: 26px; }
+.qchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.qchips span { font-family: var(--f-mono); font-size: 13px; font-weight: 700; min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 4px; border: 1px dashed var(--muted); color: var(--muted); }
+.qchips span.on { border: 1px solid transparent; color: var(--dot-ink); }
+.quizbar .check { color: var(--ink); align-self: center; }
+.done-msg { font-weight: 700; color: var(--good); }
+
+/* ---------- 即時音訊 ---------- */
+.audio { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; background: var(--bg); }
+.audio { gap: 10px; padding-block: 10px; }
+.audio-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.audio-head .lab { font-size: 12px; font-family: var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.audio-status { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audio-status.on { color: var(--good); font-weight: 700; }
+.toggle i { display: inline-block; margin-left: 6px; font-style: normal; transition: transform .15s; }
+.toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+.audio-settings { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.audio-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.audio-ctrl select { max-width: 100%; min-width: 0; }
+.audio-live { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; }
+.live-note { font-family: var(--f-display); font-weight: 800; font-size: 40px; line-height: 1; min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+.live-note small { font-family: var(--f-mono); font-size: 16px; color: var(--muted); font-weight: 500; }
+.tuner { display: grid; gap: 4px; min-width: 0; }
+.tuner-scale { position: relative; height: 18px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); }
+.tuner-scale::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px; background: var(--muted); transform: translateX(-50%); }
+.tuner-scale i { position: absolute; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); left: 50%; transform: translateX(-50%); transition: left .08s linear, background .1s; }
+.tuner-scale i.in { background: var(--good); }
+.tuner-scale i.off { background: var(--amber); }
+.tuner-labels { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.meter { width: 120px; height: 8px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .05s linear; }
+.verdict { font-weight: 700; min-height: 1.7em; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--bad); }
+.audio-err { color: var(--bad); font-size: 14px; }
+.btn:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .audio-live { grid-template-columns: auto minmax(0, 1fr); }
+  .meter { grid-column: 1 / -1; width: 100%; }
+}
+
+/* ---------- Flow + daily ---------- */
+.flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: step; }
+.flow div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 12px; display: grid; gap: 4px; align-content: start; }
+.flow b { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+.flow strong { font-size: 18px; }
+.flow small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.example { margin-top: 16px; font-size: 15px; color: var(--muted); }
+.example code { font-family: var(--f-mono); color: var(--ink); font-size: 14px; }
+
+.timeline { display: grid; gap: 14px; }
+.tl-bar { display: grid; grid-template-columns: 10fr 15fr 10fr 10fr; height: 48px; border-radius: 10px; overflow: hidden; }
+.tl-bar div { display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--dot-ink); font-size: 15px; gap: 6px; }
+.tl-bar div small { font-family: var(--f-mono); font-weight: 500; opacity: .85; }
+.tl-ticks { display: grid; grid-template-columns: 10fr 15fr 10fr 10fr; font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-top: -8px; }
+.tl-ticks span:last-child { display: flex; justify-content: space-between; }
+.daily { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.daily article { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.daily h3 { font-size: 17px; }
+.daily h3 small { font-family: var(--f-mono); color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
+.daily ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+.daily .note { font-size: 13px; font-weight: 700; color: var(--ink); }
+.chainmini { font-family: var(--f-mono); font-size: 13px; line-height: 1.9; }
+
+/* ---------- Months ---------- */
+.month { display: grid; gap: 20px; scroll-margin-top: 70px; }
+.month-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: end; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.month-num { font-family: var(--f-display); font-weight: 800; font-size: 72px; line-height: .85; color: var(--accent); grid-row: span 2; }
+.month-head p { color: var(--muted); }
+.month-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.month-meta div { padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+.month-meta .lab { display: block; font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.week { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.week.done { border-color: var(--good); }
+.week-top { display: flex; align-items: flex-start; gap: 12px; }
+.week-top .wk { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.week-top h3 { flex: 1; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; flex: none; padding-top: 2px; }
+.check input { width: 18px; height: 18px; accent-color: var(--good); margin: 0; }
+.blocks { display: grid; gap: 10px; }
+.blk { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 15px; }
+.blk .k { font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 3px; }
+.blk ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.blk ul.tags li { padding: 1px 8px; border-radius: 4px; background: var(--bg); font-size: 14px; }
+.blk p { min-width: 0; }
+.notes { display: flex; flex-wrap: wrap; gap: 4px; }
+.notes span { font-family: var(--f-mono); font-size: 13px; font-weight: 700; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 4px; color: var(--dot-ink); }
+.quote { border-left: 3px solid var(--accent); padding-left: 12px; font-weight: 500; }
+.test { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.test b { color: var(--accent); }
+.show { margin-top: auto; align-self: flex-start; border: 1px solid var(--line); background: var(--bg); padding: 5px 12px; border-radius: 6px; font-size: 13px; font-family: var(--f-mono); }
+.show:hover { border-color: var(--accent); color: var(--accent); }
+.vl { display: grid; gap: 6px; font-family: var(--f-mono); font-size: 13px; }
+.vl-row { display: grid; grid-template-columns: 64px repeat(4, 34px); gap: 4px; align-items: center; }
+.vl-row b { font-weight: 700; }
+.vl-row span { text-align: center; padding: 2px 0; border-radius: 4px; border: 1px solid var(--line); }
+.vl-row span.keep { background: var(--teal); color: var(--dot-ink); border-color: var(--teal); }
+.vl-cap { font-family: var(--f-body); font-size: 12px; color: var(--muted); }
+.versions { display: flex; flex-wrap: wrap; gap: 6px; counter-reset: v; }
+.versions li { counter-increment: v; font-size: 14px; padding: 2px 10px 2px 4px; border-radius: 999px; border: 1px solid var(--line); list-style: none; }
+.versions li::before { content: counter(v); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: var(--f-mono); font-size: 11px; margin-right: 6px; }
+
+/* ---------- Graduation ---------- */
+.grad { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.grad div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.grad div:last-child { border-bottom: 0; }
+.grad b { font-family: var(--f-mono); color: var(--accent); font-size: 13px; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rules div { padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; gap: 6px; align-content: start; }
+.rules strong { font-size: 16px; }
+.rules p { font-size: 14px; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; text-align: center; }
+
+@media (max-width: 760px) {
+  .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .daily { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weeks { grid-template-columns: minmax(0, 1fr); }
+  .rules { grid-template-columns: minmax(0, 1fr); }
+  .month-meta { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .daily { grid-template-columns: minmax(0, 1fr); }
+  .shift { grid-template-columns: minmax(0, 1fr); }
+  .shift > span { text-align: center; transform: rotate(90deg); }
+  .month-num { font-size: 52px; }
+  .tl-bar div small { display: none; }
+  .nav .prog .bar { display: none; }
+}
+
+/* ---------- iPhone／iPad：直式與橫式 ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* iPhone 橫拿時不要自動放大字 */
+button, select, .cell, .check { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* 手機直拿：指板改成直的（品由上往下、弦由左到右，低音 E 在左），不用左右滑 */
+@media (max-width: 600px) and (orientation: portrait) {
+  .board { grid-template-columns: 26px repeat(6, minmax(0, 1fr)); grid-auto-rows: 40px; min-width: 0; padding: 0 6px 6px 0; }
+  .board .sname, .board .cell, .fretnums span { grid-row: var(--vr); grid-column: var(--vc); }
+  .board .sname { height: 30px; align-self: end; }
+  .cell { height: 40px; border-right: 0; border-bottom: 2px solid var(--board-line); }
+  .cell::before { left: 50%; right: auto; top: 0; bottom: 0; width: var(--sw, 1px); height: auto; transform: translateX(-50%); }
+  .cell.open { border-right: 0; border-bottom: 6px solid var(--string); }
+  .fretnums span { height: auto; padding: 0; display: grid; place-items: center; align-self: stretch; }
+  .fretnums span.mk::after, .fretnums span.mk2::after { content: none; }
+  .fretnums span.mk { color: var(--ink); font-weight: 700; }
+}
+
+/* 手機橫拿：畫面很矮，章節列不要黏在上面、指板格子放矮一點，指板和音準表才能同時看到 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .nav { position: static; }
+  .hero { padding-top: 28px; }
+  .board .sname, .cell { height: 32px; }
+  .dot { width: 26px; height: 26px; font-size: 11px; }
+  .cell::after { width: 32px; height: 32px; }
+  .live-note { font-size: 32px; }
+}
+
+/* 觸控螢幕：按鈕放大一點；選單字級 16px，iOS 點選單時才不會自動放大整頁 */
+@media (pointer: coarse) {
+  .seg button { min-height: 36px; padding: 6px 12px; }
+  .btn, .show { min-height: 38px; }
+  select { font-size: 16px; min-height: 38px; }
+  .check input { width: 22px; height: 22px; }
+}
+/* 只有滑鼠才有 hover 效果，避免手指點過的格子一直亮著 */
+@media (hover: none) {
+  .cell:hover .dot.ghost { background: transparent; }
+  .nav a:hover { color: var(--muted); border-color: transparent; }
+  .show:hover { border-color: var(--line); color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">6 個月 · 24 週 · 每週 5 天 × 45 分鐘</div>
+  <h1>Bass VI <em>指板語言</em></h1>
+  <div class="tuning">調弦（比吉他低一個八度）<b>E</b><b>A</b><b>D</b><b>G</b><b>B</b><b>E</b></div>
+  <div class="goal">
+    <div class="eyebrow">六個月後的目標</div>
+    <div class="chain">
+      <span>看到一個和弦</span><i>→</i><span>知道它由哪些音組成</span><i>→</i><span>在指板上找到這些音</span><i>→</i><span>選 Voicing / Triad / Arpeggio</span><i>→</i><span>變成 Riff、伴奏或旋律</span>
+    </div>
+    <div class="shift"><div>「我知道這個形狀」</div><span>→</span><div>「我知道我正在彈什麼」</div></div>
+  </div>
+  <div class="premises">
+    <span>已有 Bass 基礎</span><span>已有樂團經驗</span><span>熟悉樂器分工</span><span>熟悉效果器與音色</span>
+    <span class="key">缺口：吉他技術</span><span class="key">缺口：指板</span><span class="key">缺口：樂理轉換成 Bass VI 演奏</span>
+  </div>
+  <div class="genres">Psychedelic Rock <i>→</i> Shoegaze <i>→</i> Post-rock <i>→</i> Ambient</div>
+</header>
+
+<nav class="nav" aria-label="章節">
+  <div class="nav-inner">
+    <a href="#fretboard">指板</a>
+    <a href="#flow">學習流程</a>
+    <a href="#daily">每日 45 分</a>
+    <a href="#m1">M1 指板</a>
+    <a href="#m2">M2 Triad</a>
+    <a href="#m3">M3 Pentatonic</a>
+    <a href="#m4">M4 7th</a>
+    <a href="#m5">M5 Voice Leading</a>
+    <a href="#m6">M6 創作</a>
+    <a href="#grad">畢業標準</a>
+    <span class="prog"><span class="bar"><i id="progBar"></i></span><span id="progTxt">0/24 週</span></span>
+  </div>
+</nav>
+
+<section id="fretboard">
+  <div class="section-head">
+    <div class="eyebrow">練習工具</div>
+    <h2>Bass VI 指板</h2>
+    <p class="lede">選一個 Root 和一組音，看它們在指板上的位置。「範圍」可以只看某個把位。下面每一週的課都有「在指板上看」按鈕，按下去會直接顯示在這裡。打開「即時音訊」，你彈的音會即時顯示在指板上並判斷對錯。</p>
+  </div>
+  <div class="tool">
+    <div class="controls">
+      <div class="ctrl"><span class="lab">Root</span><div class="seg" id="rootSeg"></div></div>
+    </div>
+    <div class="controls">
+      <div class="ctrl"><label for="setSel">內容</label>
+        <select id="setSel"></select>
+      </div>
+      <div class="ctrl"><label for="rangeSel">範圍</label>
+        <select id="rangeSel"></select>
+      </div>
+      <div class="ctrl"><span class="lab">標示</span>
+        <div class="seg" id="labelSeg"><button data-v="interval">Interval</button><button data-v="note">音名</button></div>
+      </div>
+      <div class="ctrl"><span class="lab">模式</span>
+        <div class="seg" id="modeSeg"><button data-v="view">看</button><button data-v="quiz">找音測驗</button></div>
+      </div>
+    </div>
+    <div class="readout" id="readout"></div>
+    <div class="quizbar" id="quizbar" hidden>
+      <div class="quiz-opts">
+        <div class="ctrl"><span class="lab">作答方式</span>
+          <div class="seg" id="ansSeg"><button data-v="click">點指板</button><button data-v="play">用彈的</button></div>
+        </div>
+        <div class="ctrl" id="orderCtrl"><span class="lab">順序</span>
+          <div class="seg" id="orderSeg"><button data-v="any">任意</button><button data-v="asc">依級數</button></div>
+        </div>
+        <label class="check"><input type="checkbox" id="randRoot" checked>隨機 Root</label>
+        <button class="btn" id="qNext">下一題</button>
+      </div>
+      <div class="quiz-main">
+        <span class="target" id="qTarget"></span>
+        <div class="qchips" id="qChips"></div>
+        <span class="stat" id="qStat"></span>
+        <span class="stat" id="qTime"></span>
+      </div>
+      <p class="hint" id="qHint"></p>
+    </div>
+    <div class="audio" id="audio">
+      <div class="audio-head">
+        <span class="lab">即時音訊</span>
+        <span class="audio-status" id="aStatus">未啟動</span>
+        <button class="btn" id="aStart">開始聆聽</button>
+        <button class="btn ghost toggle" id="aToggle" aria-expanded="false" aria-controls="aSettings">裝置設定<i aria-hidden="true">▾</i></button>
+      </div>
+      <div class="audio-settings" id="aSettings" hidden>
+        <div class="audio-ctrl" id="aCtrl">
+          <select id="aDev" aria-label="輸入裝置"></select>
+          <select id="aCh" aria-label="輸入聲道"></select>
+          <button class="btn ghost" id="aRefresh">重新整理裝置</button>
+        </div>
+        <p class="audio-err" id="aNoDev" hidden>找不到任何音訊輸入裝置。Mac mini 沒有內建麥克風，請接上錄音介面、有 USB 音訊的音箱或 USB 麥克風；也可以把 iPhone 放在旁邊當連續互通麥克風。接上後清單會自動更新。</p>
+        <p class="hint" id="aHint">用 Logic 時：Logic 開著也可以同時聆聽，選同一個錄音介面，聲道選 Bass VI 插的那一軌。直接用音箱：音箱有 USB 音訊輸出就選它，沒有的話選 Mac 的麥克風。建議用乾淨的 DI 訊號，Fuzz 和大量 Delay 會讓判斷變不準。iPhone／iPad：直接用內建麥克風，或用 USB-C 接錄音介面；第一次按「開始聆聽」會詢問麥克風權限，按允許後裝置名稱和聲道數才會出現。</p>
+      </div>
+      <div class="audio-live" id="aLive" hidden>
+        <div class="live-note" id="aNote">–</div>
+        <div class="tuner">
+          <div class="tuner-scale"><i id="aNeedle"></i></div>
+          <div class="tuner-labels"><span>−50¢</span><span>準</span><span>+50¢</span></div>
+        </div>
+        <div class="meter" title="輸入音量"><i id="aLevel"></i></div>
+      </div>
+      <div class="verdict" id="aVerdict" hidden></div>
+      <p class="audio-err" id="aErr" hidden></p>
+    </div>
+    <div class="board-scroll"><div class="board" id="board" role="grid" aria-label="Bass VI 指板，0 到 15 品"></div></div>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>Root</span>
+      <span><i style="background:var(--teal)"></i>3rd / ♭3</span>
+      <span><i style="background:var(--amber)"></i>5th</span>
+      <span><i style="background:var(--violet)"></i>7th / ♭7</span>
+      <span><i style="background:var(--other)"></i>其他（2、4、6…）</span>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="section-head">
+    <div class="eyebrow">最重要的學習規則</div>
+    <h2>每學一個新概念，都跑一次這個流程</h2>
+  </div>
+  <div class="flow">
+    <div><b>1</b><strong>聽</strong><small>先用耳朵感受聲音</small></div>
+    <div><b>2</b><strong>彈</strong><small>在 Bass VI 上彈出來</small></div>
+    <div><b>3</b><strong>找音</strong><small>找出組成的每個音</small></div>
+    <div><b>4</b><strong>理解 Interval</strong><small>每個音離 Root 多遠</small></div>
+    <div><b>5</b><strong>命名</strong><small>最後才給它名字</small></div>
+    <div><b>6</b><strong>用在音樂裡</strong><small>變成 Riff、旋律或即興</small></div>
+  </div>
+  <p class="example">例如學 Am7：聽 Am7 → 彈 Am7 → 找 <code>A C E G</code> → 理解 <code>1 ♭3 5 ♭7</code> → 找不同位置 → 彈 Arpeggio → 用 <code>A C D E G</code> 即興 → 寫一個 Am7 Riff。不要背完 Shape 就換下一課。</p>
+</section>
+
+<section id="daily">
+  <div class="section-head">
+    <div class="eyebrow">週一～週五</div>
+    <h2>每天 45 分鐘</h2>
+    <p class="lede">樂理永遠照「概念 → 音 → 指板」的順序。技術練習不以速度當主要指標。</p>
+  </div>
+  <div class="timeline">
+    <div class="tl-bar">
+      <div style="background:var(--violet)">技術 <small>10</small></div>
+      <div style="background:var(--accent)">指板 <small>15</small></div>
+      <div style="background:var(--teal)">樂理 <small>10</small></div>
+      <div style="background:var(--amber)">應用 <small>10</small></div>
+    </div>
+    <div class="tl-ticks mono"><span>0</span><span>10</span><span>25</span><span><span>35</span><span>45 分</span></span></div>
+    <div class="daily">
+      <article style="--c:var(--violet)">
+        <h3>技術<small>0–10 分</small></h3>
+        <p class="hint">每天輪替一兩項：</p>
+        <ul><li>Alternate picking</li><li>String crossing</li><li>Hammer-on / Pull-off</li><li>Slide</li><li>Bend / Vibrato</li><li>Double stop</li></ul>
+        <p class="note">練 A→C→E→G，不要只練 1-2-3-4。同一個練習就同時練到 Picking、指板和 Am7。</p>
+      </article>
+      <article style="--c:var(--accent)">
+        <h3>指板<small>10–25 分</small></h3>
+        <p class="hint">這是重點。每天往前推一步：</p>
+        <div class="chainmini">找所有 C<br>→ 找所有 C 的 3rd<br>→ 找所有 C 的 5th<br>→ 找 C major triad<br>→ C triad → C arpeggio</div>
+      </article>
+      <article style="--c:var(--teal)">
+        <h3>樂理<small>25–35 分</small></h3>
+        <p class="hint">不看書背，直接上指板：</p>
+        <div class="chainmini">Minor Triad<br>→ 1 ♭3 5<br>→ A C E<br>→ 在 Bass VI 上找 A C E</div>
+      </article>
+      <article style="--c:var(--amber)">
+        <h3>應用<small>35–45 分</small></h3>
+        <p class="hint">把今天學的東西變成：</p>
+        <ul><li>Riff</li><li>Chord</li><li>Arpeggio</li><li>Melody</li><li>即興</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div id="months" style="display:grid;gap:72px"></div>
+
+<section id="grad">
+  <div class="section-head">
+    <div class="eyebrow">用能力判斷，不是用練了幾小時</div>
+    <h2>每個月的畢業標準</h2>
+  </div>
+  <div class="grad" id="gradList"></div>
+</section>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">練習原則</div>
+    <h2>三件一直要記得的事</h2>
+  </div>
+  <div class="rules">
+    <div><strong>和弦是一組音，不是手型</strong><p>同一個和弦要能在指板上找到好幾個位置，並且說得出每個音是 Root、3rd 還是 5th。</p></div>
+    <div><strong>速度不是指標</strong><p>你的手指已經夠靈活。技術練習的目標是把手指、音符、節奏連成音樂，不是爬格子比快。</p></div>
+    <div><strong>知道為什麼選這個音</strong><p>第 24 週的作品不要求炫技，要求的是每個音你都能說出理由。</p></div>
+  </div>
+</section>
+
+<footer>依照「Bass VI × Guitar Language 六個月學習計劃」整理。勾選的進度只存在這個瀏覽器。</footer>
+</div>
+
+<script>
+const LETTERS = ['C','D','E','F','G','A','B'];
+const LETTER_PC = [0,2,4,5,7,9,11];
+const ROOTS = [
+  ['C',0,0],['D♭',1,-1],['D',1,0],['E♭',2,-1],['E',2,0],['F',3,0],
+  ['F♯',3,1],['G',4,0],['A♭',5,-1],['A',5,0],['B♭',6,-1],['B',6,0]
+].map(([n,l,a]) => ({ n, l, pc: (LETTER_PC[l] + a + 12) % 12 }));
+const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+
+// Interval 標籤 → [半音數, 級數]
+const IV = {
+  'R':[0,1], '♭2':[1,2], '2':[2,2], '9':[2,2], '♭3':[3,3], '3':[4,3], '4':[5,4], '♯4':[6,4],
+  '♭5':[6,5], '5':[7,5], '♯5':[8,5], '♭6':[8,6], '6':[9,6], '𝄫7':[9,7], '♭7':[10,7], '7':[11,7]
+};
+const GROUPS = [
+  ['single', '單音'], ['interval', 'Interval'], ['triad', '和弦：三和弦'], ['seventh', '和弦：七和弦與延伸'],
+  ['pent', '五聲音階'], ['mode', '調式音階（Modes）'], ['minor', '小調音階']
+];
+const SETS = {
+  note:     { g: 'single',   name: '單音：找所有位置', iv: ['R'] },
+  all:      { g: 'interval', name: '全部 Interval（測驗時隨機出一個）', iv: ['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'] },
+  major:    { g: 'triad', name: 'Major（1 3 5）', iv: ['R','3','5'], sfx: '' },
+  minor:    { g: 'triad', name: 'Minor（1 ♭3 5）', iv: ['R','♭3','5'], sfx: 'm' },
+  dim:      { g: 'triad', name: 'Diminished（1 ♭3 ♭5）', iv: ['R','♭3','♭5'], sfx: 'dim' },
+  aug:      { g: 'triad', name: 'Augmented（1 3 ♯5）', iv: ['R','3','♯5'], sfx: 'aug' },
+  sus2:     { g: 'triad', name: 'sus2（1 2 5）', iv: ['R','2','5'], sfx: 'sus2' },
+  sus4:     { g: 'triad', name: 'sus4（1 4 5）', iv: ['R','4','5'], sfx: 'sus4' },
+  power:    { g: 'triad', name: 'Power chord（1 5）', iv: ['R','5'], sfx: '5' },
+  maj7:     { g: 'seventh', name: 'maj7（1 3 5 7）', iv: ['R','3','5','7'], sfx: 'maj7' },
+  m7:       { g: 'seventh', name: 'm7（1 ♭3 5 ♭7）', iv: ['R','♭3','5','♭7'], sfx: 'm7' },
+  dom7:     { g: 'seventh', name: '7 / Dominant（1 3 5 ♭7）', iv: ['R','3','5','♭7'], sfx: '7' },
+  m7b5:     { g: 'seventh', name: 'm7♭5（1 ♭3 ♭5 ♭7）', iv: ['R','♭3','♭5','♭7'], sfx: 'm7♭5' },
+  dim7:     { g: 'seventh', name: 'dim7（1 ♭3 ♭5 𝄫7）', iv: ['R','♭3','♭5','𝄫7'], sfx: 'dim7' },
+  add9:     { g: 'seventh', name: 'add9（1 3 5 9）', iv: ['R','3','5','9'], sfx: 'add9' },
+  minpent:  { g: 'pent', name: 'Minor Pentatonic（1 ♭3 4 5 ♭7）', iv: ['R','♭3','4','5','♭7'], sfx: ' Minor Pentatonic', short: ' min pent' },
+  majpent:  { g: 'pent', name: 'Major Pentatonic（1 2 3 5 6）', iv: ['R','2','3','5','6'], sfx: ' Major Pentatonic', short: ' maj pent' },
+  blues:    { g: 'pent', name: 'Blues（1 ♭3 4 ♭5 5 ♭7）', iv: ['R','♭3','4','♭5','5','♭7'], sfx: ' Blues', char: '♭5' },
+  ionian:   { g: 'mode', name: 'Ionian／大調', iv: ['R','2','3','4','5','6','7'], sfx: ' Ionian' },
+  dorian:   { g: 'mode', name: 'Dorian（特色音 6）', iv: ['R','2','♭3','4','5','6','♭7'], sfx: ' Dorian', char: '6' },
+  phrygian: { g: 'mode', name: 'Phrygian（特色音 ♭2）', iv: ['R','♭2','♭3','4','5','♭6','♭7'], sfx: ' Phrygian', char: '♭2' },
+  lydian:   { g: 'mode', name: 'Lydian（特色音 ♯4）', iv: ['R','2','3','♯4','5','6','7'], sfx: ' Lydian', char: '♯4' },
+  mixo:     { g: 'mode', name: 'Mixolydian（特色音 ♭7）', iv: ['R','2','3','4','5','6','♭7'], sfx: ' Mixolydian', char: '♭7' },
+  aeolian:  { g: 'mode', name: 'Aeolian／自然小調', iv: ['R','2','♭3','4','5','♭6','♭7'], sfx: ' Aeolian' },
+  locrian:  { g: 'mode', name: 'Locrian（特色音 ♭5）', iv: ['R','♭2','♭3','4','♭5','♭6','♭7'], sfx: ' Locrian', char: '♭5' },
+  harmonic: { g: 'minor', name: 'Harmonic Minor 和聲小調（特色音 7）', iv: ['R','2','♭3','4','5','♭6','7'], sfx: ' Harmonic Minor', char: '7' },
+  melodic:  { g: 'minor', name: 'Melodic Minor 旋律小調', iv: ['R','2','♭3','4','5','6','7'], sfx: ' Melodic Minor' }
+};
+Object.values(SETS).forEach(s => { s.ents = s.iv.map(l => ({ l, s: IV[l][0], d: IV[l][1] })); });
+
+const STRINGS = [ ['E',4,1,52], ['B',11,1.3,47], ['G',7,1.6,43], ['D',2,2,38], ['A',9,2.5,33], ['E',4,3,28] ]; // 高音在上，同 TAB；最後一欄是開放弦的 MIDI 音高
+const FRETS = 15;
+const RANGES = [[0,15,'全指板 0–15'],[0,4,'0–4 品'],[3,7,'3–7 品'],[5,9,'5–9 品'],[7,12,'7–12 品'],[12,15,'12–15 品']];
+
+function spell(root, e) {
+  const li = (root.l + e.d - 1) % 7;
+  const target = (root.pc + e.s) % 12;
+  const diff = ((target - LETTER_PC[li] + 18) % 12) - 6;
+  return LETTERS[li] + ({ '-2': '𝄫', '-1': '♭', '0': '', '1': '♯', '2': '𝄪' })[diff];
+}
+function role(e) { return { 1: 'r-root', 3: 'r-third', 5: 'r-fifth', 7: 'r-seventh' }[e.d] || 'r-other'; }
+const ROLE_VAR = { 'r-root': '--accent', 'r-third': '--teal', 'r-fifth': '--amber', 'r-seventh': '--violet', 'r-other': '--other' };
+function rootByName(n) { return ROOTS.find(r => r.n === n) || ROOTS[9]; }
+function titleOf(rootName, key) {
+  const s = SETS[key];
+  if (key === 'note') return '所有的 ' + rootName;
+  if (key === 'all') return rootName + ' 的全部 Interval';
+  return rootName + s.sfx;
+}
+function shortOf(rootName, key) { const s = SETS[key]; return s.short !== undefined ? rootName + s.short : titleOf(rootName, key); }
+function octave(midi) { return Math.floor(midi / 12) - 1; }
+function inRange(f) { return f >= state.range[0] && f <= state.range[1]; }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+
+const state = { root: rootByName('A'), set: 'note', label: 'interval', mode: 'view', range: [0, 15], answer: 'click', order: 'any', randRoot: true };
+const quiz = { root: ROOTS[9], ents: [], title: '', single: true, units: [], hits: new Set(), total: 0, start: 0, timer: null, done: false, msg: '' };
+
+// 目前作用中的「目標音組」：看的模式是選單內容，測驗模式是題目
+function target() {
+  if (state.mode === 'quiz') return { root: quiz.root, ents: quiz.ents, title: quiz.title };
+  return { root: state.root, ents: SETS[state.set].ents, title: titleOf(state.root.n, state.set), char: SETS[state.set].char };
+}
+function entFor(t, pc) { return t.ents.find(e => (t.root.pc + e.s) % 12 === pc); }
+
+// ---------- 控制項 ----------
+const $ = id => document.getElementById(id);
+const rootSeg = $('rootSeg'), setSel = $('setSel'), rangeSel = $('rangeSel');
+ROOTS.forEach(r => {
+  const b = document.createElement('button');
+  b.textContent = r.n; b.dataset.v = r.n;
+  b.addEventListener('click', () => { state.root = r; if (state.mode === 'quiz') newQuiz(); render(); });
+  rootSeg.appendChild(b);
+});
+GROUPS.forEach(([g, label]) => {
+  const og = document.createElement('optgroup'); og.label = label;
+  Object.entries(SETS).filter(([, s]) => s.g === g).forEach(([k, s]) => {
+    const o = document.createElement('option'); o.value = k; o.textContent = s.name; og.appendChild(o);
+  });
+  setSel.appendChild(og);
+});
+RANGES.forEach(([a, b, label]) => { const o = document.createElement('option'); o.value = a + '-' + b; o.textContent = label; rangeSel.appendChild(o); });
+setSel.addEventListener('change', () => { state.set = setSel.value; if (state.mode === 'quiz') newQuiz(); render(); });
+rangeSel.addEventListener('change', () => { state.range = rangeSel.value.split('-').map(Number); if (state.mode === 'quiz') newQuiz(); render(); });
+const SEGS = { labelSeg: 'label', modeSeg: 'mode', ansSeg: 'answer', orderSeg: 'order' };
+Object.entries(SEGS).forEach(([id, key]) => {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || state[key] === b.dataset.v) return;
+    state[key] = b.dataset.v;
+    if (key === 'mode') { if (state.mode === 'quiz') newQuiz(); else stopTimer(); }
+    else if (key === 'answer' || key === 'order') newQuiz();
+    render();
+  });
+});
+$('randRoot').addEventListener('change', e => { state.randRoot = e.target.checked; newQuiz(); render(); });
+$('qNext').addEventListener('click', () => { newQuiz(); render(); });
+
+// ---------- 指板 ----------
+const board = $('board');
+let cells = [];
+function dotHtml(t, e, extra) {
+  const txt = state.label === 'interval' ? e.l : spell(t.root, e);
+  return `<span class="dot ${role(e)}${extra || ''}">${txt}</span>`;
+}
+function render() {
+  [...rootSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.root.n));
+  Object.entries(SEGS).forEach(([id, key]) => [...$(id).children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state[key])));
+  setSel.value = state.set;
+  rangeSel.value = state.range.join('-');
+  const quizOn = state.mode === 'quiz';
+  $('quizbar').hidden = !quizOn;
+  $('readout').hidden = quizOn;
+  $('orderCtrl').hidden = state.answer !== 'play' || quiz.single;
+  const lockRoot = quizOn && state.randRoot;
+  rootSeg.style.opacity = lockRoot ? .4 : 1; rootSeg.style.pointerEvents = lockRoot ? 'none' : '';
+
+  const t = target();
+  if (!quizOn) {
+    $('readout').innerHTML = `<h3>${t.title}</h3><div class="formula">${t.ents.map(e =>
+      `<span style="background:var(${ROLE_VAR[role(e)]})">${e.l} = ${spell(t.root, e)}</span>`).join('')}</div>`
+      + (t.char ? `<span class="hint">特色音：${t.char}（指板上有外框的點）</span>` : '');
+  }
+
+  // 每格同時帶橫式（h）和直式（v）的格線位置，CSS 依螢幕方向決定用哪一組，轉手機時不用重畫
+  // 橫式：一弦一列、一品一欄；直式（手機直拿）：一品一列、一弦一欄，低音 E 在左邊
+  const pos = (hr, hc, vr, vc) => `--hr:${hr};--hc:${hc};--vr:${vr};--vc:${vc}`;
+  const NS = STRINGS.length;
+  let html = '';
+  STRINGS.forEach(([name, open, w, om], si) => {
+    html += `<div class="sname" style="${pos(si + 1, 1, 1, NS + 1 - si)}">${name}</div>`;
+    for (let f = 0; f <= FRETS; f++) {
+      const pc = (open + f) % 12, midi = om + f, key = si + ':' + f;
+      const e = entFor(t, pc);
+      let dot = '';
+      if (quizOn) dot = quiz.hits.has(key) && e ? dotHtml(t, e) : '<span class="dot ghost"></span>';
+      else if (e) dot = dotHtml(t, e, t.char === e.l ? ' char' : '');
+      const cls = 'cell' + (f === 0 ? ' open' : '') + (inRange(f) ? '' : ' dim');
+      html += `<button class="${cls}" style="--sw:${w}px;${pos(si + 1, f + 2, f + 2, NS + 1 - si)}" data-k="${key}" data-f="${f}" data-pc="${pc}" data-m="${midi}" aria-label="${name} 弦第 ${f} 品"${quizOn && state.answer === 'click' ? '' : ' tabindex="-1"'}>${dot}</button>`;
+    }
+  });
+  html += `<div class="fretnums"><span style="${pos(NS + 1, 1, 1, 1)}"></span>`;
+  for (let f = 0; f <= FRETS; f++) {
+    const cls = f === 12 ? 'mk mk2' : [3,5,7,9,15].includes(f) ? 'mk' : '';
+    html += `<span class="${cls}" style="${pos(NS + 1, f + 2, f + 2, 1)}">${f}</span>`;
+  }
+  board.innerHTML = html + '</div>';
+  cells = [...board.querySelectorAll('.cell')];
+  if (quizOn) renderQuizBar();
+  applyLive();
+}
+
+// ---------- 找音測驗 ----------
+function stopTimer() { clearInterval(quiz.timer); quiz.timer = null; }
+function tick() { $('qTime').textContent = ((performance.now() - quiz.start) / 1000).toFixed(1) + ' 秒'; }
+function newQuiz() {
+  stopTimer();
+  const key = state.set;
+  let root = state.root;
+  if (state.randRoot) { do { root = ROOTS[Math.floor(Math.random() * 12)]; } while (root === quiz.root); }
+  quiz.root = root;
+  quiz.ents = SETS[key].ents;
+  quiz.title = titleOf(root.n, key);
+  if (key === 'all') {
+    const pool = quiz.ents.filter(e => e.l !== 'R');
+    const e = pool[Math.floor(Math.random() * pool.length)];
+    quiz.ents = [e];
+    quiz.title = `${root.n} 的 ${e.l}`;
+  }
+  quiz.single = quiz.ents.length === 1;
+  quiz.hits = new Set(); quiz.done = false; quiz.msg = '';
+  const t = target();
+
+  // 點指板：範圍內每個正確的位置都要點到
+  quiz.total = 0;
+  STRINGS.forEach(([, open]) => { for (let f = state.range[0]; f <= state.range[1]; f++) if (entFor(t, (open + f) % 12)) quiz.total++; });
+
+  // 用彈的：單音題要彈出範圍內每個八度；和弦／音階題要彈出每個組成音
+  if (quiz.single) {
+    const e = quiz.ents[0], ms = new Set();
+    STRINGS.forEach(([, open, , om]) => { for (let f = state.range[0]; f <= state.range[1]; f++) if ((open + f) % 12 === (root.pc + e.s) % 12) ms.add(om + f); });
+    quiz.units = [...ms].sort((a, b) => a - b).map(m => ({ id: m, l: '?', name: spell(root, e) + octave(m), e, found: false }));
+  } else {
+    quiz.units = quiz.ents.map(e => ({ id: (root.pc + e.s) % 12, l: e.l, name: spell(root, e), e, found: false }));
+  }
+  quiz.start = performance.now();
+  quiz.timer = setInterval(tick, 100);
+  tick();
+}
+function finishIfDone() {
+  const complete = state.answer === 'click' ? quiz.hits.size >= quiz.total : quiz.units.every(u => u.found);
+  if (complete && !quiz.done) { quiz.done = true; stopTimer(); tick(); quiz.msg = '<span class="done-msg">全部完成！按「下一題」繼續。</span>'; }
+}
+function renderQuizBar() {
+  $('qTarget').textContent = quiz.title;
+  const t = target();
+  let chips = '';
+  if (state.answer === 'play' || !quiz.single) {
+    chips = quiz.units.map(u => {
+      const on = state.answer === 'play' ? u.found : cells.some(c => quiz.hits.has(c.dataset.k) && +c.dataset.pc === (quiz.root.pc + u.e.s) % 12);
+      return on ? `<span class="on" style="background:var(${ROLE_VAR[role(u.e)]})">${u.name}</span>` : `<span>${u.l}</span>`;
+    }).join('');
+  }
+  $('qChips').innerHTML = chips;
+  const n = state.answer === 'click' ? quiz.hits.size : quiz.units.filter(u => u.found).length;
+  const total = state.answer === 'click' ? quiz.total : quiz.units.length;
+  $('qStat').textContent = state.answer === 'click' ? `位置 ${n} / ${total}` : `彈對 ${n} / ${total}`;
+  let hint;
+  if (state.answer === 'click') hint = `點出「${RANGES.find(r => r[0] === state.range[0] && r[1] === state.range[1])[2]}」裡所有屬於 ${quiz.title} 的位置。點錯會閃紅色並顯示那格的音名。`;
+  else if (!bridge) hint = '「用彈的」需要即時音訊，這個瀏覽器不支援收音。請改用 Safari 或 Chrome，並用 https 網址打開。';
+  else if (!audio.running) hint = '先在下面按「開始聆聽」，再彈出題目的音。';
+  else if (quiz.single) hint = `在範圍內把每個八度的 ${quiz.title.replace('所有的 ', '')} 都彈一次（共 ${quiz.units.length} 個八度）。`;
+  else hint = state.order === 'asc' ? '照級數順序一個一個彈，例如 R → 3 → 5。' : '把每個組成音都彈出來，順序不限。';
+  $('qHint').innerHTML = quiz.msg ? quiz.msg + '　' + hint : hint;
+}
+board.addEventListener('click', e => {
+  if (state.mode !== 'quiz' || state.answer !== 'click' || quiz.done) return;
+  const c = e.target.closest('.cell'); if (!c || !inRange(+c.dataset.f)) return;
+  const t = target(), pc = +c.dataset.pc, ent = entFor(t, pc), key = c.dataset.k;
+  if (ent) {
+    quiz.hits.add(key);
+    c.innerHTML = dotHtml(t, ent);
+    finishIfDone();
+  } else {
+    c.innerHTML = `<span class="dot miss">${SHARP[pc]}</span>`;
+    setTimeout(() => { if (!quiz.hits.has(key)) c.innerHTML = '<span class="dot ghost"></span>'; }, 700);
+  }
+  renderQuizBar();
+});
+
+// ---------- 即時音訊：Mac app 用原生收音，瀏覽器（iPhone／iPad）用 Web Audio ----------
+// YIN 音高偵測，和 app/PitchDetector.swift 同一套參數；
+// 最高只需要約 1100 Hz，所以先低通再降取樣到約 11 kHz，手機上的運算量只剩四分之一左右
+function YinDetector(sampleRate) {
+  const dec = Math.max(1, Math.floor(sampleRate / 11000)), fs = sampleRate / dec;
+  const lpA = 1 - Math.exp(-2 * Math.PI * 3500 / sampleRate);
+  let lp1 = 0, lp2 = 0;
+  const tauMax = Math.floor(fs / 38), tauMin = Math.max(2, Math.floor(fs / 1100));
+  const win = Math.floor(fs * 0.045), need = win + tauMax + 1, hop = Math.floor(fs * 0.03);
+  const buf = new Float32Array(need * 3), d = new Float32Array(tauMax + 2);
+  let pos = 0, since = 0, acc = 0, accN = 0;
+  this.fs = fs;
+  this.detect = function (x, o) {
+    let sq = 0;
+    for (let j = 0; j < win; j++) sq += x[o + j] * x[o + j];
+    const rms = Math.sqrt(sq / win);
+    if (rms < 0.003) return { hz: 0, rms, clar: 0 };
+    for (let tau = 1; tau <= tauMax; tau++) {
+      let s = 0;
+      for (let j = 0; j < win; j++) { const v = x[o + j] - x[o + j + tau]; s += v * v; }
+      d[tau] = s;
+    }
+    d[0] = 1;
+    let run = 0;
+    for (let tau = 1; tau <= tauMax; tau++) { run += d[tau]; d[tau] = run > 0 ? d[tau] * tau / run : 1; }
+    let best = -1;
+    for (let tau = tauMin; tau <= tauMax; tau++) {
+      if (d[tau] < 0.12) { while (tau + 1 <= tauMax && d[tau + 1] < d[tau]) tau++; best = tau; break; }
+    }
+    if (best < 0) {
+      let mi = tauMin;
+      for (let t = tauMin; t <= tauMax; t++) if (d[t] < d[mi]) mi = t;
+      if (d[mi] >= 0.25) return { hz: 0, rms, clar: 1 - d[mi] };
+      best = mi;
+    }
+    let t = best;
+    if (best > 1 && best < tauMax) {
+      const a = d[best - 1], b = d[best], c = d[best + 1], den = a + c - 2 * b;
+      if (Math.abs(den) > 1e-9) t += (a - c) / (2 * den);
+    }
+    return { hz: fs / t, rms, clar: 1 - d[best] };
+  };
+  // 餵進原始取樣，每 30 ms 回傳一次結果
+  this.push = function (input, emit) {
+    for (let i = 0; i < input.length; i++) {
+      lp1 += lpA * (input[i] - lp1); lp2 += lpA * (lp1 - lp2); // 兩階低通，避免高頻泛音折回來干擾
+      acc += lp2;
+      if (++accN < dec) continue;
+      if (pos === buf.length) { buf.copyWithin(0, pos - need, pos); pos = need; }
+      buf[pos++] = acc / accN; acc = 0; accN = 0;
+      if (++since >= hop && pos >= need) { since = 0; emit(this.detect(buf, pos - need)); }
+    }
+  };
+}
+window.YinDetector = YinDetector;
+
+function webAudioBridge() {
+  const md = navigator.mediaDevices, AC = window.AudioContext || window.webkitAudioContext;
+  if (!md || !md.getUserMedia || !AC) return null;
+  const api = () => window.__audio;
+  const chans = {};
+  let stream = null, ctx = null, src = null, proc = null;
+
+  async function devices() {
+    let list = [];
+    try { list = (await md.enumerateDevices()).filter(x => x.kind === 'audioinput'); } catch (e) {}
+    const hasDefault = list.some(x => x.deviceId === 'default');
+    const out = list.map((x, i) => {
+      const id = x.deviceId || 'default';
+      return { id, name: x.label || (i === 0 ? '預設麥克風' : `輸入裝置 ${i + 1}`), ch: chans[id] || 1,
+               def: hasDefault ? id === 'default' : i === 0 };
+    });
+    // 還沒授權時有些瀏覽器列不出裝置，先放一個「預設麥克風」讓開始按鈕能按
+    return out.length ? out : [{ id: 'default', name: '預設麥克風', ch: 1, def: true }];
+  }
+  async function sendDevices() { api().devices(await devices()); }
+
+  function teardown() {
+    if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); } catch (e) {} }
+    if (src) { try { src.disconnect(); } catch (e) {} }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (ctx) ctx.close().catch(() => {});
+    stream = ctx = src = proc = null;
+  }
+  function errText(e) {
+    if (!window.isSecureContext) return '要用 https 網址打開才能使用麥克風。';
+    switch (e && e.name) {
+      case 'NotAllowedError': case 'SecurityError':
+        return '沒有麥克風權限。iPhone／iPad 請到「設定 → App → Safari → 麥克風」改成「詢問」或「允許」，或在網址列左邊的選單 → 網站設定裡允許麥克風，然後重新整理頁面。';
+      case 'NotFoundError': case 'OverconstrainedError':
+        return '找不到這個輸入裝置，請按「重新整理裝置」後再選一次。';
+      case 'NotReadableError':
+        return '這個輸入裝置正被其他 app 獨佔，請先關掉其他錄音的 app 再試。';
+      default: return '無法啟動收音：' + ((e && e.message) || e);
+    }
+  }
+  async function start(id, ch) {
+    teardown();
+    try {
+      if (!window.isSecureContext) throw new Error('insecure');
+      const c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } };
+      if (id && id !== 'default') c.deviceId = { exact: id };
+      stream = await md.getUserMedia({ audio: c });
+      ctx = new AC({ latencyHint: 'interactive' });
+      if (ctx.state !== 'running') await ctx.resume();
+      src = ctx.createMediaStreamSource(stream);
+      const track = stream.getAudioTracks()[0];
+      const s = track && track.getSettings ? track.getSettings() : {};
+      const n = Math.max(1, Math.min(8, s.channelCount || 1));
+      chans[id] = n; if (s.deviceId) chans[s.deviceId] = n;
+      const pick = Math.max(0, Math.min(ch | 0, n - 1));
+      const det = new YinDetector(ctx.sampleRate);
+      const emit = r => api().pitch(r);
+      proc = ctx.createScriptProcessor(1024, n, 1);
+      proc.onaudioprocess = e => {
+        det.push(e.inputBuffer.getChannelData(Math.min(pick, e.inputBuffer.numberOfChannels - 1)), emit);
+        e.outputBuffer.getChannelData(0).fill(0);
+      };
+      src.connect(proc); proc.connect(ctx.destination);
+      if (track) track.addEventListener('ended', () => { teardown(); api().state({ running: false, error: '輸入裝置中斷了（被拔掉或被其他 app 拿走）。' }); });
+      await sendDevices(); // 授權後才拿得到裝置名稱
+      api().state({ running: true, error: '' });
+    } catch (e) {
+      teardown();
+      api().state({ running: false, error: errText(e) });
+    }
+  }
+  if (md.addEventListener) md.addEventListener('devicechange', sendDevices);
+  // iPhone 切到背景再回來時，音訊會被暫停，回來後自動恢復
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  });
+  return {
+    web: true,
+    postMessage(m) {
+      if (m.cmd === 'list') sendDevices();
+      else if (m.cmd === 'start') start(m.id, m.ch);
+      else if (m.cmd === 'stop') { teardown(); api().state({ running: false, error: '' }); }
+    }
+  };
+}
+
+const bridge = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.audio) || webAudioBridge();
+const audio = { running: false, devices: [], cand: null, count: 0, silent: 0, last: null, live: null };
+const aDev = $('aDev'), aCh = $('aCh');
+
+function setVerdict(ok, text) {
+  const v = $('aVerdict');
+  v.className = 'verdict' + (ok === true ? ' ok' : ok === false ? ' no' : '');
+  v.textContent = text || '';
+}
+function liveName(m) {
+  const t = target(), e = entFor(t, m % 12);
+  return (e ? spell(t.root, e) : SHARP[m % 12]);
+}
+function applyLive() {
+  const m = audio.live, t = target();
+  cells.forEach(c => {
+    const on = m != null && +c.dataset.m === m;
+    c.classList.toggle('live', on);
+    c.classList.toggle('ok', on && !!entFor(t, +c.dataset.pc));
+    c.classList.toggle('no', on && !entFor(t, +c.dataset.pc));
+  });
+}
+function setLive(m, cents) {
+  if (m !== audio.live) {
+    audio.live = m;
+    applyLive();
+    $('aNote').innerHTML = m == null ? '–' : `${liveName(m)}<small>${octave(m)}</small>`;
+  }
+  const nd = $('aNeedle');
+  if (m == null) { nd.style.left = '50%'; nd.className = ''; return; }
+  nd.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+  nd.className = Math.abs(cents) <= 10 ? 'in' : 'off';
+}
+function noteOn(m) {
+  const t = target(), pc = m % 12, ent = entFor(t, pc), name = liveName(m) + octave(m);
+  if (state.mode === 'quiz' && state.answer === 'play') {
+    if (quiz.done) return;
+    if (!ent) { setVerdict(false, `✗ ${name} 不在 ${quiz.title} 裡`); return; }
+    let u;
+    if (quiz.single) {
+      u = quiz.units.find(x => x.id === m);
+      if (!u) { setVerdict(false, `${name} 音對了，但不在目前的品格範圍內`); return; }
+    } else {
+      u = quiz.units.find(x => x.id === pc);
+      const next = quiz.units.find(x => !x.found);
+      if (!u.found && state.order === 'asc' && next && next !== u) { setVerdict(false, `順序不對：下一個是 ${next.l}`); return; }
+    }
+    if (u.found) { setVerdict(null, `${name} 已經彈過了`); return; }
+    u.found = true;
+    cells.forEach(c => { if (+c.dataset.m === m && inRange(+c.dataset.f)) quiz.hits.add(c.dataset.k); });
+    setVerdict(true, `✓ ${name}（${ent.l}）`);
+    finishIfDone();
+    render();
+    return;
+  }
+  setVerdict(!!ent, ent ? `✓ ${name} 在 ${t.title} 裡（${ent.l}）` : `✗ ${name} 不在 ${t.title} 裡`);
+}
+
+window.__audio = {
+  devices(list) {
+    audio.devices = list;
+    const none = list.length === 0;
+    aDev.disabled = aCh.disabled = none;
+    $('aStart').disabled = none && !audio.running;
+    $('aNoDev').hidden = !none;
+    if (none) {
+      aDev.innerHTML = '<option>沒有輸入裝置</option>'; aCh.innerHTML = '';
+      if (!audio.running) $('aStatus').textContent = '沒有輸入裝置';
+      setSettingsOpen(true, false);
+      return;
+    }
+    if (!audio.running) $('aStatus').textContent = '未啟動';
+    if (audio.running && !list.some(d => String(d.id) === aDev.value)) bridge.postMessage({ cmd: 'stop' });
+    const saved = load('bassvi-audio', {});
+    aDev.innerHTML = list.map(d => `<option value="${d.id}">${d.name.replace(/</g, '&lt;')}${d.def ? '（系統預設）' : ''}</option>`).join('');
+    const pick = list.find(d => d.name === saved.name) || list.find(d => d.def) || list[0];
+    if (pick) aDev.value = pick.id;
+    fillChannels(pick && pick.name === saved.name ? saved.ch : 0);
+  },
+  state(s) {
+    audio.running = s.running;
+    $('aStart').textContent = s.running ? '停止聆聽' : '開始聆聽';
+    $('aStart').disabled = !s.running && audio.devices.length === 0;
+    $('aErr').hidden = !s.error; $('aErr').textContent = s.error || '';
+    $('aLive').hidden = $('aVerdict').hidden = !s.running;
+    const d = audio.devices.find(x => String(x.id) === aDev.value);
+    const st = $('aStatus');
+    st.classList.toggle('on', s.running);
+    st.textContent = s.running ? `聆聽中：${d ? d.name : '輸入裝置'} · 聲道 ${+aCh.value + 1}`
+      : audio.devices.length ? '未啟動' : '沒有輸入裝置';
+    if (s.error) setSettingsOpen(true, false);
+    if (!s.running) { setLive(null); $('aLevel').style.width = '0'; setVerdict(null, ''); }
+    if (state.mode === 'quiz') renderQuizBar();
+  },
+  pitch(p) {
+    const db = 20 * Math.log10(Math.max(p.rms, 1e-6));
+    $('aLevel').style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+    let m = null, cents = 0;
+    if (p.hz > 0 && p.clar > 0.75) {
+      const mf = 69 + 12 * Math.log2(p.hz / 440);
+      m = Math.round(mf); cents = (mf - m) * 100;
+      if (m < 24 || m > 76) m = null;
+    }
+    if (m == null) {
+      if (++audio.silent >= 4) { audio.last = null; audio.cand = null; setLive(null); }
+      return;
+    }
+    audio.silent = 0;
+    if (m === audio.cand) audio.count++; else { audio.cand = m; audio.count = 1; }
+    if (audio.count >= 3) {
+      setLive(m, cents);
+      if (audio.last !== m) { audio.last = m; noteOn(m); }
+    }
+  }
+};
+function fillChannels(sel) {
+  const d = audio.devices.find(x => String(x.id) === aDev.value);
+  const n = d ? d.ch : 1;
+  aCh.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}">聲道 ${i + 1}</option>`).join('');
+  aCh.value = Math.min(sel || 0, n - 1);
+}
+function startAudio() {
+  const d = audio.devices.find(x => String(x.id) === aDev.value);
+  if (d) store('bassvi-audio', { name: d.name, ch: +aCh.value });
+  bridge.postMessage({ cmd: 'start', id: bridge.web ? aDev.value : +aDev.value, ch: +aCh.value });
+}
+function setSettingsOpen(open, remember) {
+  $('aSettings').hidden = !open;
+  $('aToggle').setAttribute('aria-expanded', open);
+  if (remember) store('bassvi-audio-open', open);
+}
+if (bridge) {
+  setSettingsOpen(load('bassvi-audio-open', load('bassvi-audio', null) == null), false);
+  $('aToggle').addEventListener('click', () => setSettingsOpen($('aSettings').hidden, true));
+  aDev.addEventListener('change', () => { fillChannels(0); if (audio.running) startAudio(); });
+  aCh.addEventListener('change', () => { if (audio.running) startAudio(); });
+  $('aStart').addEventListener('click', () => audio.running ? bridge.postMessage({ cmd: 'stop' }) : startAudio());
+  $('aRefresh').addEventListener('click', () => bridge.postMessage({ cmd: 'list' }));
+  bridge.postMessage({ cmd: 'list' });
+} else {
+  $('aStart').hidden = $('aToggle').hidden = true;
+  $('aStatus').textContent = '這個瀏覽器不支援收音';
+}
+
+function showOnBoard(root, set) {
+  state.root = rootByName(root); state.set = set; state.mode = 'view'; state.range = [0, 15]; stopTimer();
+  render();
+  $('fretboard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+// ---------- 課程資料 ----------
+const MONTHS = [
+  { id: 'm1', title: '指板 × 基本技術', sub: '先確定每個音在哪裡。', q: '我到底知不知道 Bass VI 上每個音在哪裡？', grad: '看到音名，可以在指板找到。',
+    weeks: [
+      { t: '六弦、五弦與音名', b: [
+          ['樂理', ['音名 A–G','半音 / 全音','升降記號','12 品','Octave','Root']],
+          ['指板', '先熟第 6 弦 E 和第 5 弦 A，能快速找到 A B C D E F G'],
+          ['技術', ['Alternate Picking','Down Picking','String Crossing','Palm Muting']],
+          ['練習', '「找出所有 A」，不要只找一個位置。可以用上面的找音測驗。'] ], show: ['A','note'] },
+      { t: 'Interval', b: [
+          ['樂理', ['R','♭2 / 2','♭3 / 3','4','♯4 / ♭5','5','♭6 / 6','♭7 / 7']],
+          ['優先', '先熟 Root / 3rd / 5th / 7th，其他不用一次背完'],
+          ['練習', '從 A 出發：A→C、A→E、A→G，問自己「這是什麼 Interval？」測驗選「全部 Interval」會隨機出題。'] ],
+        notes: { root: 'A', iv: ['R','♭3','5','♭7'] }, show: ['A','all'] },
+      { t: 'Octave', b: [
+          ['指板', '快速找同一個音的不同位置：A→A、C→C、E→E，把 Octave Pattern 和音名連起來'],
+          ['技術', ['Hammer-on','Pull-off','Slide']] ], show: ['C','note'] },
+      { t: '整合', b: [
+          ['每天', ['找音 5','Interval 5','Picking 10','Riff 10','即興 10']],
+          ['原則', '這週不加新東西'] ],
+        test: '看到 <b>A</b>，能快速找到 Root、Octave、3rd、5th，而不是只知道「A 在第幾格」。', show: ['A','major'] }
+    ] },
+  { id: 'm2', title: 'Triad × Chord', sub: '整個課程的核心階段。', q: '和弦不是 Shape，而是音的集合。', grad: '看到 Triad，可以拆出音。',
+    weeks: [
+      { t: 'Major Triad', b: [
+          ['公式', '1 – 3 – 5'],
+          ['目標', '不要只會一個 Shape，要知道 C、E、G 分別在哪裡'] ],
+        chords: [['C','major'],['G','major'],['A','major']], show: ['C','major'] },
+      { t: 'Minor Triad', b: [
+          ['公式', '1 – ♭3 – 5'],
+          ['練習', 'Am chord → 拆成 A C E → 用 A C E 自由組旋律'] ],
+        chords: [['A','minor'],['E','minor']], show: ['A','minor'] },
+      { t: 'Triad Inversion', b: [
+          ['轉位', ['Root：C E G','1st：E G C','2nd：G C E']] ],
+        quote: '和弦不是 Shape，而是音的集合。', show: ['C','major'] },
+      { t: 'Triad 應用', b: [ ['進行', 'C → G → Am → F，每天彈四種版本'] ],
+        versions: ['Root','Triad','Arpeggio','Melody'],
+        test: '看到 <b>Am</b>，說得出 A 是 Root、C 是 ♭3、E 是 5，並在 Bass VI 上找到三個音。', show: ['A','minor'] }
+    ] },
+  { id: 'm3', title: 'Pentatonic × Melody', sub: '現在才大量加入吉他的味道。', q: '這五個音是什麼，不是「第五格那個形狀」。', grad: '可以用 Pentatonic 寫出旋律。',
+    weeks: [
+      { t: 'Minor Pentatonic', b: [
+          ['公式', '1 – ♭3 – 4 – 5 – ♭7'],
+          ['重點', '先不要追求五個 Pattern，先搞清楚 Root 在哪裡'] ],
+        chords: [['A','minpent']], show: ['A','minpent'] },
+      { t: 'Pentatonic 與 Interval', b: [
+          ['練習', '看到 A C D E G，腦中要出現 1 ♭3 4 5 ♭7。按「Interval」標示來看指板。'] ],
+        quote: '不是「這是第五格那個形狀」。', show: ['A','minpent'] },
+      { t: 'Phrasing', b: [
+          ['技術', ['Bend','Vibrato','Slide','Hammer-on','Pull-off','Double stop']],
+          ['重點', '練「一個音 → 停 → 回答」，建立句子感，技巧本身不是目的'] ], show: ['A','minpent'] },
+      { t: 'Major Pentatonic', b: [
+          ['公式', '1 – 2 – 3 – 5 – 6'],
+          ['比較', '同樣是 A，用耳朵聽為什麼氣氛完全不同'] ],
+        chords: [['A','minpent'],['A','majpent']], show: ['A','majpent'] }
+    ] },
+  { id: 'm4', title: '7th Chord × Arpeggio', sub: '真正進入和聲。', q: '看到 7th chord，可以拆出每一個 Chord tone 嗎？', grad: '看到 7th chord，可以拆出 Chord tones。',
+    weeks: [
+      { t: 'm7', b: [ ['公式', '1 ♭3 5 ♭7'] ], chords: [['A','m7']], show: ['A','m7'] },
+      { t: 'maj7', b: [ ['公式', '1 3 5 7'] ], chords: [['C','maj7']], show: ['C','maj7'] },
+      { t: 'Dominant 7', b: [
+          ['公式', '1 3 5 ♭7'],
+          ['聽', '彈 G7 → C，感受 G7 為什麼「想回 C」。不用背太多理論名稱。'] ],
+        chords: [['G','dom7']], show: ['G','dom7'] },
+      { t: 'Arpeggio → Melody', b: [ ['進行', 'Am7 → Fmaj7 → C → G'] ],
+        versions: ['Chord','Arpeggio','Arpeggio 音 + Pentatonic 做旋律'],
+        quote: '建立 Harmony → Melody 的轉換能力。', show: ['A','m7'] }
+    ] },
+  { id: 'm5', title: 'Voice Leading × 指板整合', sub: '從「會彈」到「懂音樂」。', q: '換和弦時，哪些音可以不動？', grad: '可以做基本 Voice Leading。',
+    weeks: [
+      { t: 'Chord Tone', b: [ ['練習', '看到和弦名稱，馬上找到所有 Chord tone'] ],
+        chords: [['C','maj7'],['A','m7']], show: ['C','maj7'] },
+      { t: '最短距離', b: [ ['練習', 'Cmaj7 → Am7 不要只想 C → A，要看四個音怎麼走：哪些不動？哪些只移一兩格？'] ],
+        vl: [['Cmaj7',['C','E','G','B']],['Am7',['A','C','E','G']]], show: ['A','m7'] },
+      { t: 'Voice Leading', b: [
+          ['目標', '找最順的音符移動'],
+          ['理解', ['Chord voicing','Inner voice','Voice leading','Melody inside harmony']] ],
+        vl: [['Cmaj7',['C','E','G','B']],['Em7',['E','G','B','D']],['Am7',['A','C','E','G']],['Fmaj7',['F','A','C','E']]], show: ['E','m7'] },
+      { t: 'Bass VI 和 Guitar 語言整合', b: [ ['進行', 'C → Am → F → G，同一個進行彈五個版本'] ],
+        versions: ['Bass root','Triad','Arpeggio','Chord + melody','Pentatonic melody'],
+        quote: '這週就是「轉譯能力」訓練。', show: ['C','major'] }
+    ] },
+  { id: 'm6', title: '綜合 × 創作', sub: '不再加新理論，把知識變成音樂。', q: '你知道自己為什麼選這個音嗎？', grad: '可以把 Chord → Triad → Arpeggio → Melody 完整串起來。',
+    weeks: [
+      { t: 'Riff', b: [ ['寫三個', ['Psychedelic','Shoegaze','Post-rock']], ['長度', '每個 30–60 秒'] ], show: ['A','minpent'] },
+      { t: 'Chord → Melody', b: [ ['進行', '選 3–5 個和弦，例如 Am → C → G → F'] ],
+        versions: ['Chord','Triad','Arpeggio','Melody'], show: ['A','minor'] },
+      { t: 'Bass VI Lead', b: [
+          ['素材', ['Minor Pentatonic','Major Pentatonic','Chord tones','Arpeggio']],
+          ['加入', ['Bend','Vibrato','Slide','Dynamics']],
+          ['作業', '做一段 1–2 分鐘旋律'] ], show: ['A','majpent'] },
+      { t: 'Final Project：3 分鐘 Bass VI 作品', b: [
+          ['至少包含', ['3–5 個和弦','Triad','Arpeggio','Pentatonic','一段 Riff','一段 Melody','一次 Voice Leading','兩種以上 Bass VI 演奏方式']] ],
+        quote: '不要求炫技。要求你知道自己為什麼選這個音。' }
+    ] }
+];
+
+// ---------- 進度（只存在本機） ----------
+let done = load('bassvi-progress', {}) || {};
+function updProgress() {
+  const n = Object.values(done).filter(Boolean).length;
+  $('progTxt').textContent = `${n}/24 週`;
+  $('progBar').style.width = (n / 24 * 100) + '%';
+}
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function notesHtml(rootName, ents) {
+  const r = rootByName(rootName);
+  return `<div class="notes">${ents.map(e => `<span style="background:var(${ROLE_VAR[role(e)]})" title="${e.l}">${spell(r, e)}</span>`).join('')}</div>`;
+}
+
+function weekHtml(w, num) {
+  let h = `<article class="week${done[num] ? ' done' : ''}" id="w${num}">
+    <div class="week-top"><div style="flex:1;min-width:0"><div class="wk">WEEK ${num}</div><h3>${esc(w.t)}</h3></div>
+    <label class="check"><input type="checkbox" id="chk${num}" data-w="${num}" ${done[num] ? 'checked' : ''}>完成</label></div>
+    <div class="blocks">`;
+  w.b.forEach(([k, v]) => {
+    h += `<div class="blk"><span class="k">${k}</span>${Array.isArray(v)
+      ? `<ul class="tags">${v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(v)}</p>`}</div>`;
+  });
+  if (w.notes) h += `<div class="blk"><span class="k">音</span>${notesHtml(w.notes.root, w.notes.iv.map(l => ({ l, s: IV[l][0], d: IV[l][1] })))}</div>`;
+  if (w.chords) w.chords.forEach(([r, s]) => {
+    h += `<div class="blk"><span class="k mono">${shortOf(r, s)}</span>${notesHtml(r, SETS[s].ents)}</div>`;
+  });
+  h += '</div>';
+  if (w.vl) {
+    h += '<div class="vl">';
+    w.vl.forEach(([name, ns], i) => {
+      const prev = i > 0 ? w.vl[i - 1][1] : null;
+      h += `<div class="vl-row"><b>${name}</b>${ns.map(n => `<span class="${prev && prev.includes(n) ? 'keep' : ''}">${n}</span>`).join('')}</div>`;
+    });
+    h += '<span class="vl-cap">青綠底 = 跟前一個和弦共用、可以不動的音</span></div>';
+  }
+  if (w.versions) h += `<ol class="versions" style="padding:0;margin:0">${w.versions.map(v => `<li>${esc(v)}</li>`).join('')}</ol>`;
+  if (w.quote) h += `<p class="quote">${esc(w.quote)}</p>`;
+  if (w.test) h += `<div class="test"><b>測驗</b>　${w.test}</div>`;
+  if (w.show) h += `<button class="show" data-root="${w.show[0]}" data-set="${w.show[1]}">在指板上看 ${titleOf(w.show[0], w.show[1])} →</button>`;
+  return h + '</article>';
+}
+
+const monthsEl = $('months');
+let wn = 0;
+monthsEl.innerHTML = MONTHS.map((m, i) => `
+  <section class="month" id="${m.id}">
+    <div class="month-head"><div class="month-num">${i + 1}</div>
+      <div class="eyebrow">Month ${i + 1} · Week ${i * 4 + 1}–${i * 4 + 4}</div>
+      <div><h2>${m.title}</h2><p>${m.sub}</p></div></div>
+    <div class="month-meta">
+      <div><span class="lab">核心問題</span>${m.q}</div>
+      <div><span class="lab">畢業標準</span>${m.grad}</div>
+    </div>
+    <div class="weeks">${m.weeks.map(w => weekHtml(w, ++wn)).join('')}</div>
+  </section>`).join('');
+
+$('gradList').innerHTML = MONTHS.map((m, i) => `<div><b>MONTH ${i + 1}</b><span>${m.grad}</span></div>`).join('');
+
+monthsEl.addEventListener('click', e => {
+  const b = e.target.closest('.show'); if (b) showOnBoard(b.dataset.root, b.dataset.set);
+});
+monthsEl.addEventListener('change', e => {
+  const c = e.target.closest('input[data-w]'); if (!c) return;
+  done[c.dataset.w] = c.checked; store('bassvi-progress', done); updProgress();
+  $('w' + c.dataset.w).classList.toggle('done', c.checked);
+});
+
+updProgress();
+render();
+
+// 放在 https 網站上時註冊離線快取，iPhone／iPad 加入主畫面後沒網路也能開
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
